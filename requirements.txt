@@ -1,15 +1,15 @@
-# 版本下限按写文章时实测的环境写(Python 3.11),更老的版本没有测过。
+# 版本下限就是写文章时实测的版本(Python 3.11,torch 2.13),更老的版本没有测过,很可能也能用。
 # torch.amp.GradScaler("cuda") 需要 torch>=2.3。
 torch>=2.3
 numpy>=1.24
 matplotlib>=3.7
 # 0.7 读 MNIST
-torchvision>=0.18
+torchvision>=0.28
 # 1.2 ~ 1.5:GPT-2 的分词器和权重
-tiktoken>=0.7
+tiktoken>=0.14
 regex
-transformers>=4.40
-safetensors>=0.4
-huggingface_hub>=0.23
+transformers>=5.14
+safetensors>=0.8
+huggingface_hub>=1.24
 # 1.3 训练 word2vec
 gensim>=4.3
