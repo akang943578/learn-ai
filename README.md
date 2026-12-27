@@ -16,7 +16,7 @@
 | 1.1 | 语言模型是什么:从"数字符"到"预测下一个字" | https://edgeever.jklands.com/share/ai-1-1-language-model | [ai-basics/1.1-language-model](ai-basics/1.1-language-model) |
 | 1.2 | 分词与 tokenizer:模型看到的不是字,也不是词 | https://edgeever.jklands.com/share/ai-1-2-tokenizer | [ai-basics/1.2-tokenizer](ai-basics/1.2-tokenizer) |
 | 1.3 | 词向量与嵌入:一个 token 怎么变成一串数字 | https://edgeever.jklands.com/share/ai-1-3-embedding | 整理中 |
-| 1.4 | 注意力机制:每个词怎么"看"句子里的别的词 | https://edgeever.jklands.com/share/ai-1-4-attention | 整理中 |
+| 1.4 | 注意力机制:每个词怎么"看"句子里的别的词 | https://edgeever.jklands.com/share/ai-1-4-attention | [ai-basics/1.4-attention](ai-basics/1.4-attention) |
 | 1.5 | 完整的 Transformer:残差、LayerNorm、前馈层、位置编码 | https://edgeever.jklands.com/share/ai-1-5-transformer | 整理中 |
 | 1.6 | 从零写一个 GPT:在莎士比亚剧本上训练字符级 GPT 并生成 | https://edgeever.jklands.com/share/ai-1-6-gpt-from-scratch | [ai-basics/1.6-gpt-from-scratch](ai-basics/1.6-gpt-from-scratch) |
 
