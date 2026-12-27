@@ -26,8 +26,7 @@
 在本目录(`ai-basics/1.4-attention/`)下运行:
 
 ```bash
-pip install -r ../../requirements.txt
-pip install transformers tiktoken safetensors huggingface_hub   # 只有 GPT-2 的三个脚本需要
+pip install -r ../../requirements.txt   # 已包含 GPT-2 那三个脚本要用的 transformers、tiktoken 等
 
 python demos/sec2_qkv_hand.py
 python demos/sec3_toy_steps.py

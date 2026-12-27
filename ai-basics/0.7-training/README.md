@@ -32,7 +32,6 @@
 
 ```bash
 pip install -r ../../requirements.txt
-pip install torchvision        # 本篇额外需要,用来下载和读取 MNIST(写文章时是 0.28)
 bash get_data.sh
 PYTHONPATH=. python demos/sec1_4_data_one_step.py
 PYTHONPATH=. python demos/sec5_7_baseline_opt_lr.py   # 约 2.5 分钟,生成 baseline.pt

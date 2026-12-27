@@ -36,11 +36,10 @@
 
 ## 运行
 
-依赖:`torch`、`numpy`、`transformers`、`safetensors`、`huggingface_hub`、`tiktoken`。`torch`、`numpy` 在仓库根目录的 `requirements.txt` 里,其余四个需要另装:
+依赖:`torch`、`numpy`、`transformers`、`safetensors`、`huggingface_hub`、`tiktoken`。这些都在仓库根目录的 `requirements.txt` 里:
 
 ```bash
 pip install -r ../../requirements.txt
-pip install transformers safetensors huggingface_hub tiktoken
 ```
 
 在本目录(`ai-basics/1.5-transformer/`)下运行。第一次运行会从 Hugging Face 下载 GPT-2 小号(约 550 MB),之后用缓存。

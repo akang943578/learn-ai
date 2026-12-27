@@ -39,7 +39,7 @@ demos 都来自写文章时实际运行的原始脚本,只改了数据路径,每
 依赖:Python 3.11、`regex`、`tiktoken`,画图另需 `matplotlib` 和 Noto Sans CJK 字体。
 
 ```bash
-pip install regex tiktoken matplotlib
+pip install -r ../../requirements.txt   # 包含 regex、tiktoken、matplotlib
 bash get_data.sh
 export PYTHONPATH=.
 python demos/sec5_tiktoken_basic.py

@@ -30,10 +30,10 @@
 
 所有 demos 都依赖前面生成的文件(`article_W.npy`、`w2v_sg.model`、`gpt2_wte.npy`),要按「运行」一节的顺序跑。
 
-依赖:`torch`、`numpy`、`gensim`(文章用 4.3.0)、`tiktoken`(文章用 0.14.0)、`safetensors`。gensim、tiktoken、safetensors 不在仓库根目录的 `requirements.txt` 里,需要另装:
+依赖:`torch`、`numpy`、`gensim`(文章用 4.3.0)、`tiktoken`(文章用 0.14.0)、`safetensors`。这些都在仓库根目录的 `requirements.txt` 里:
 
 ```bash
-pip install gensim tiktoken safetensors
+pip install -r ../../requirements.txt
 ```
 
 ## 运行
