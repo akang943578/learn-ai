@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# 数据和模型权重:用下载脚本获取或运行时生成,不提交
+input.txt
+*.pt
+*.pth
+*.bin
+*.safetensors
+out/
+out*/
+exp*/
+
+# 运行结果
+*.json
+*.log

@@ -1,0 +1,5 @@
+# 版本下限按写文章时实测的环境写:torch 2.13.0、numpy 1.24.3、matplotlib 3.7.2(Python 3.11)。
+# 更老的版本没有测过。torch.amp.GradScaler("cuda") 需要 torch>=2.3。
+torch>=2.3
+numpy>=1.24
+matplotlib>=3.7
