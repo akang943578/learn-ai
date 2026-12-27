@@ -13,7 +13,7 @@
 | 0.5 | 概率与信息论最小集:分布、熵、交叉熵、困惑度 | https://edgeever.jklands.com/share/ai-0-5-probability | [ai-basics/0.5-probability](ai-basics/0.5-probability) |
 | 0.6 | 反向传播与自动求导:从链式法则到手写一个迷你引擎 | https://edgeever.jklands.com/share/ai-0-6-backprop | [ai-basics/0.6-backprop](ai-basics/0.6-backprop) |
 | 0.7 | 训练一个神经网络:在 MNIST 上从零写训练循环 | https://edgeever.jklands.com/share/ai-0-7-training | [ai-basics/0.7-training](ai-basics/0.7-training) |
-| 1.1 | 语言模型是什么:从"数字符"到"预测下一个字" | https://edgeever.jklands.com/share/ai-1-1-language-model | 整理中 |
+| 1.1 | 语言模型是什么:从"数字符"到"预测下一个字" | https://edgeever.jklands.com/share/ai-1-1-language-model | [ai-basics/1.1-language-model](ai-basics/1.1-language-model) |
 | 1.2 | 分词与 tokenizer:模型看到的不是字,也不是词 | https://edgeever.jklands.com/share/ai-1-2-tokenizer | 整理中 |
 | 1.3 | 词向量与嵌入:一个 token 怎么变成一串数字 | https://edgeever.jklands.com/share/ai-1-3-embedding | 整理中 |
 | 1.4 | 注意力机制:每个词怎么"看"句子里的别的词 | https://edgeever.jklands.com/share/ai-1-4-attention | 整理中 |
