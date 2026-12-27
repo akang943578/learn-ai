@@ -11,7 +11,7 @@
 | 0.3 | 线性代数最小集 | https://edgeever.jklands.com/share/ai-0-3-linear-algebra | [ai-basics/0.3-linear-algebra](ai-basics/0.3-linear-algebra) |
 | 0.4 | 微积分最小集:导数、梯度与梯度下降 | https://edgeever.jklands.com/share/ai-0-4-calculus | [ai-basics/0.4-calculus](ai-basics/0.4-calculus) |
 | 0.5 | 概率与信息论最小集:分布、熵、交叉熵、困惑度 | https://edgeever.jklands.com/share/ai-0-5-probability | [ai-basics/0.5-probability](ai-basics/0.5-probability) |
-| 0.6 | 反向传播与自动求导:从链式法则到手写一个迷你引擎 | https://edgeever.jklands.com/share/ai-0-6-backprop | 整理中 |
+| 0.6 | 反向传播与自动求导:从链式法则到手写一个迷你引擎 | https://edgeever.jklands.com/share/ai-0-6-backprop | [ai-basics/0.6-backprop](ai-basics/0.6-backprop) |
 | 0.7 | 训练一个神经网络:在 MNIST 上从零写训练循环 | https://edgeever.jklands.com/share/ai-0-7-training | 整理中 |
 | 1.1 | 语言模型是什么:从"数字符"到"预测下一个字" | https://edgeever.jklands.com/share/ai-1-1-language-model | 整理中 |
 | 1.2 | 分词与 tokenizer:模型看到的不是字,也不是词 | https://edgeever.jklands.com/share/ai-1-2-tokenizer | 整理中 |
