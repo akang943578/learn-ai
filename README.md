@@ -20,6 +20,7 @@
 | 1.5 | 完整的 Transformer:残差、LayerNorm、前馈层、位置编码 | https://edgeever.jklands.com/share/ai-1-5-transformer | [ai-basics/1.5-transformer](ai-basics/1.5-transformer) |
 | 1.6 | 从零写一个 GPT:在莎士比亚剧本上训练字符级 GPT 并生成 | https://edgeever.jklands.com/share/ai-1-6-gpt-from-scratch | [ai-basics/1.6-gpt-from-scratch](ai-basics/1.6-gpt-from-scratch) |
 | 1.7 | 预训练与规模定律:数据、参数量、算力的关系 | https://edgeever.jklands.com/share/ai-1-7-pretraining-scaling | [ai-basics/1.7-pretraining-scaling](ai-basics/1.7-pretraining-scaling) |
+| 1.8 | 推理与加速:采样、KV 缓存、量化、投机解码 | https://edgeever.jklands.com/share/ai-1-8-inference | [ai-basics/1.8-inference](ai-basics/1.8-inference) |
 
 ## 怎么运行
 
