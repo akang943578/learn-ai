@@ -24,6 +24,7 @@
 | 1.9 | 对齐:SFT、RLHF、DPO | https://edgeever.jklands.com/share/ai-1-9-alignment | [ai-basics/1.9-alignment](ai-basics/1.9-alignment) |
 | 1.10 | 推理模型与强化学习 | https://edgeever.jklands.com/share/ai-1-10-reasoning-rl | [ai-basics/1.10-reasoning-rl](ai-basics/1.10-reasoning-rl) |
 | 1.11 | MoE 与长上下文 | https://edgeever.jklands.com/share/ai-1-11-moe-long-context | [ai-basics/1.11-moe-long-context](ai-basics/1.11-moe-long-context) |
+| 1.12 | 应用层:RAG、工具调用、Agent、评测 | https://edgeever.jklands.com/share/ai-1-12-applications | [ai-basics/1.12-applications](ai-basics/1.12-applications) |
 
 ## 怎么运行
 

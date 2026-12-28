@@ -1,0 +1,177 @@
+model Qwen/Qwen2.5-1.5B-Instruct device cuda Tesla T4
+[无工具 Q: 37×489 等于多少?只回答数字。]
+17952
+[无工具 Q: 4821×0.137 等于多少?只回答数字。]
+65.997
+[无工具 Q: 今天是几年几月几号?]
+对不起，我无法提供实时的日期信息。如果您需要了解今天的日期，请查看您的日历或使用相关的应用程序和工具来获取准确的信息。
+真值 37*489 = 18093  4821*0.137 = 660.477
+[模板渲染后的提示词]
+<|im_start|>system
+You are Qwen, created by Alibaba Cloud. You are a helpful
+assistant.
+
+# Tools
+
+You may call one or more functions to assist with the user
+query.
+
+You are provided with function signatures within
+<tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "calculator",
+"description": "计算一个算术表达式,支持 + - * / ** 和括号", "parameters":
+{"type": "object", "properties": {"expression": {"type":
+"string", "description": "例如 37*489"}}, "required":
+["expression"]}}}
+{"type": "function", "function": {"name": "search_handbook",
+"description": "在青禾科技员工手册里查规定,返回最相关的条目原文", "parameters":
+{"type": "object", "properties": {"query": {"type":
+"string", "description": "要查的关键词"}}, "required":
+["query"]}}}
+</tools>
+
+For each function call, return a json object with function
+name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+37×489 等于多少?<|im_end|>
+<|im_start|>assistant
+
+token 数: 带工具说明 274  不带 41
+
+========== 问题 1 ==========
+[user]
+37×489 等于多少?
+[assistant]
+[{"type": "function", "function": {"name": "calculator",
+"arguments": {"expression": "37*489"}}}]
+[tool]
+18093
+[assistant]
+37乘以489等于18093。
+生成耗时(秒, 新 token 数): [(0.84, 24), (0.55, 15)]
+[第 1 次生成的原文]
+<tool_call>
+{"name": "calculator", "arguments": {"expression":
+"37*489"}}
+</tool_call>
+
+========== 问题 2 ==========
+[user]
+4821×0.137 等于多少?
+[assistant]
+[{"type": "function", "function": {"name": "calculator",
+"arguments": {"expression": "4821*0.137"}}}]
+[tool]
+660.477
+[assistant]
+4821乘以0.137的结果是660.477。
+生成耗时(秒, 新 token 数): [(1.0, 28), (0.76, 22)]
+[第 1 次生成的原文]
+<tool_call>
+{"name": "calculator", "arguments": {"expression":
+"4821*0.137"}}
+</tool_call>
+
+========== 问题 3 ==========
+[user]
+青禾科技入职满 3 年的员工有几天年假?
+[assistant]
+[{"type": "function", "function": {"name":
+"search_handbook", "arguments": {"query": "年假 青禾科技"}}}]
+[tool]
+## H03 年假天数
+年假按在青禾科技的连续工龄分档:满 1 年不满 3 年 5 天,满 3 年不满 5 年 10 天,满 5 年及以上 15
+天。入职不满 1 年的员工没有年假,但可以申请 H05 的事假。
+
+## H04 年假申请与结转
+年假需提前 3 个工作日在 OA 系统申请,单次连续休 5 天以上需部门总监审批。当年未休完的年假最多结转 5
+天到次年,结转部分须在次年 3 月 31 日前休完,过期作废。
+[assistant]
+根据青禾科技的规定，对于入职满3年的员工，他们享有以下年假天数：
+
+- 满1年不满3年：5天
+- 满3年不满5年：10天
+- 满5年及以上：15天
+
+请注意，如果员工入职不满一年，则不享受年假，但可以申请H05的病假。此外，员工需要在OA系统中提前3个工作日提出年假申请
+，并且连续休假时间超过5天时，还需得到部门总监的批准。未休完的年假可以在同一年度内结转至下一年度，但最多只能结转5天，并
+且必须在次年3月31日前完成休完，否则将视为自动放弃。
+生成耗时(秒, 新 token 数): [(2.41, 59), (6.21, 162)]
+[第 1 次生成的原文]
+为了回答这个问题，我们需要查询青禾科技的员工手册以获取关于年假的规定。请稍等，我将调用工具来查找相关信息。
+
+<tool_call>
+{"name": "search_handbook", "arguments": {"query": "年假
+青禾科技"}}
+</tool_call>
+
+========== 问题 4 ==========
+[user]
+你好,今天心情不错,跟我打个招呼吧。
+[assistant]
+你好，很高兴见到你！希望今天的天气和心情一样好。有什么我可以帮助你的吗？
+生成耗时(秒, 新 token 数): [(0.75, 21)]
+[第 1 次生成的原文]
+你好，很高兴见到你！希望今天的天气和心情一样好。有什么我可以帮助你的吗？
+
+========== 问题 5 ==========
+[user]
+今天是几年几月几号?
+[assistant]
+对不起，我无法提供当前日期的信息。你可以查看你的设备或日历来获取今天的日期。
+生成耗时(秒, 新 token 数): [(0.78, 22)]
+[第 1 次生成的原文]
+对不起，我无法提供当前日期的信息。你可以查看你的设备或日历来获取今天的日期。
+
+========== 问题 6 ==========
+[user]
+月薪 9000 元的员工请了 7 天病假,按手册超出部分少发多少钱?(按每月 21.75 个工作日算日薪)
+[assistant]
+为了计算超出部分少发的钱，我们需要先确定总工作天数和正常工作天数。根据您的描述，月薪为 9000 元，假设按照每月
+21.75 个工作日来计算。
+
+首先，我们计算总工作天数：
+\[ \text{总工作天数} = \frac{\text{月工资}}{\text{日薪}} \]
+\[ \text{总工作天数} = \frac{9000}{\text{日薪}} \]
+
+然后，我们计算正常工作天数（即不包括病假天数）：
+\[ \text{正常工作天数} = \text{总工作天数} - \text{病假天数} \]
+
+最后，我们可以计算超出部分的天数，并据此计算少发的金额。
+由于您没有提供具体的日薪数值，我将使用一个默认值进行演示。假设日薪为 400
+元（这个数值是基于一些常见的标准，但请注意实际日薪可能因地区、行业等因素有所不同）。
+
+现在，让我们开始计算：
+
+1. 总工作天数：
+\[ \text{总工作天数} = \frac{9000}{400} = 22.5 \text{天} \]
+
+2. 正常工作天数：
+\[ \text{正常工作天数} = 22.5 -
+生成耗时(秒, 新 token 数): [(11.1, 300)]
+[第 1 次生成的原文]
+为了计算超出部分少发的钱，我们需要先确定总工作天数和正常工作天数。根据您的描述，月薪为 9000 元，假设按照每月
+21.75 个工作日来计算。
+
+首先，我们计算总工作天数：
+\[ \text{总工作天数} = \frac{\text{月工资}}{\text{日薪}} \]
+\[ \text{总工作天数} = \frac{9000}{\text{日薪}} \]
+
+然后，我们计算正常工作天数（即不包括病假天数）：
+\[ \text{正常工作天数} = \text{总工作天数} - \text{病假天数} \]
+
+最后，我们可以计算超出部分的天数，并据此计算少发的金额。
+由于您没有提供具体的日薪数值，我将使用一个默认值进行演示。假设日薪为 400
+元（这个数值是基于一些常见的标准，但请注意实际日薪可能因地区、行业等因素有所不同）。
+
+现在，让我们开始计算：
+
+1. 总工作天数：
+\[ \text{总工作天数} = \frac{9000}{400} = 22.5 \text{天} \]
+
+2. 正常工作天数：
+\[ \text{正常工作天数} = 22.5 -
