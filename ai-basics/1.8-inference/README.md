@@ -19,6 +19,7 @@
 | `toy.py` | 查 float32/float16/bfloat16/int8 的范围和精度;5 个手设权重的 int8、int4 量化;离群值例子 | 量化 | 无 |
 | `gpt2_quant.py` | 把 GPT-2 的 48 个线性层假量化成 int8 按通道、int4 按组/按通道/按张量,算困惑度、推算大小、贪心生成 | 量化 | gpt2 权重、`input.txt` |
 | `quant_scope.py` | 手设 4×8 矩阵(一个离群值 8.00)按张量、按通道、按组(g = 4)量化成 int4,数变成 0 的个数、平均误差、每个 scale | 量化(4.3) | torch |
+| `prefill_verify.py` | GPT-2 一次前向和带缓存逐个喂比较每个位置的 argmax;DistilGPT2 猜 4 个、GPT-2 一次前向验证的一轮 | prefill(1.2)、投机解码(5.2) | gpt2、distilgpt2 权重 |
 | `sim_sampling.py` | 采样版投机解码验证规则 `min(1, p/q)` 的 100 万次模拟 | 投机解码 | numpy |
 | `spec.py` | 贪心投机解码(k = 2、4、6,3 个提示词),和普通贪心、HF 的 `assistant_model` 对照;测两个模型一次前向的耗时 | 投机解码 | gpt2、distilgpt2 权重 |
 | `fwd_scan.py` | gpt2 一次前向新喂 1~64 个 token 的耗时 | 投机解码 | gpt2 权重 |
@@ -60,6 +61,7 @@ PYTHONPATH=../1.6-gpt-from-scratch python check_kv.py    # 约 1 分钟
 PYTHONPATH=../1.6-gpt-from-scratch python bench_kv.py    # 约 3 分钟,写 bench_kv.json
 python bench_hf.py                                       # 约 2 分钟
 python gpt2_quant.py                                     # 约 3.5 分钟
+python prefill_verify.py                                 # 约 20 秒
 python fwd_scan.py                                       # 约 2 分钟
 python sample_gpt2.py                                    # 约 9 分钟
 python spec.py                                           # 约 9 分钟,写 spec.json
@@ -157,6 +159,7 @@ KV 缓存:
 - `quant_scope.py`:按张量 31 个数变成 0、按通道 9 个、按组 4 个,平均绝对误差 0.2325、0.0710、0.0402,和文章逐字一致。
 
 投机解码:
+- `prefill_verify.py`:2026-12-28 新增,文章 1.2 和 5.2 的输出就是这次运行的原样输出(5 个位置一次前向和逐个喂全部 True,logits 最大差 4.20e-04;草稿接受 1 个,和大模型自己贪心相同 True)。
 - `sim_sampling.py`、`mm_scan.py` 的非计时部分(分布、接受比例、9.4 MB、FLOPs)逐字一致;`mm_scan.py` 的计时这次 m = 1 是 325 微秒、m = 2 是 1748 微秒(文章 415 和 1755 微秒),「1 行特别快、2~8 行几乎不变」的现象一致。
 - `spec.py`:9 组「和普通贪心逐 token 相同」全部 True,HF 带草稿和不带草稿也都和手写贪心相同;每组的大模型前向次数、每次产出、接受率(例如提示词 1、k = 2 是 61/82 = 0.744)和文章逐字一致。计时不同:普通贪心这次 5.17~5.33 秒(文章 5.06~5.88 秒),投机解码 6.72~11.02 秒(文章 7.25~11.31 秒),仍然都比普通贪心慢。HF 自带版本在提示词 3 上这次带草稿 5.58 秒、不带 6.66 秒,带草稿反而快(文章那次是 6.05 对 5.57 秒,带草稿慢);其余两个提示词带草稿仍慢约 1.7~1.9 倍。这说明在这台 CPU 上差距接近时,快慢会被计时波动翻过来。gpt2 一次前向喂 1 个 token 这次 55.2 毫秒(文章 44.9 毫秒)。另外这次多打印了两行 transformers 的弃用提示(关于 `generation_config` 和 `MinNewTokensLengthLogitsProcessor`),不影响结果。
 - `fwd_scan.py`:计时这次是 47.5、152.9、145.6、148.8、144.2、206.3、272.9、419.2 毫秒(文章 47.4、146.8、140.0、186.3、275.3、210.4、274.9、430.6 毫秒)。「喂 2 个就跳到约 3 倍、要到 16 个以上平均每个才明显变便宜」一致。文章里 8 个比 16 个还慢(275 对 210 毫秒),这次 8 个是 144 毫秒,说明那一点是计时波动。
