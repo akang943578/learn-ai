@@ -18,10 +18,16 @@
 | `bench_hf.py` | Hugging Face gpt2 的 `generate` 开、关 `use_cache` 各生成 100 个 token | KV 缓存 | gpt2 权重 |
 | `toy.py` | 查 float32/float16/bfloat16/int8 的范围和精度;5 个手设权重的 int8、int4 量化;离群值例子 | 量化 | 无 |
 | `gpt2_quant.py` | 把 GPT-2 的 48 个线性层假量化成 int8 按通道、int4 按组/按通道/按张量,算困惑度、推算大小、贪心生成 | 量化 | gpt2 权重、`input.txt` |
+| `quant_scope.py` | 手设 4×8 矩阵(一个离群值 8.00)按张量、按通道、按组(g = 4)量化成 int4,数变成 0 的个数、平均误差、每个 scale | 量化(4.3) | torch |
 | `sim_sampling.py` | 采样版投机解码验证规则 `min(1, p/q)` 的 100 万次模拟 | 投机解码 | numpy |
 | `spec.py` | 贪心投机解码(k = 2、4、6,3 个提示词),和普通贪心、HF 的 `assistant_model` 对照;测两个模型一次前向的耗时 | 投机解码 | gpt2、distilgpt2 权重 |
 | `fwd_scan.py` | gpt2 一次前向新喂 1~64 个 token 的耗时 | 投机解码 | gpt2 权重 |
 | `mm_scan.py` | 一次 (m×768)@(768×3072) 矩阵乘法的耗时 | 投机解码 | 无 |
+| `batch_sim.py` | 静态批处理和连续批处理的空闲格子模拟(4、8、1000 个请求) | 上线服务(6.1) | numpy |
+| `paged_calc.py` | KV 缓存按最大长度预留和按 16 个 token 一页分配的浪费,GPT-2 和 Llama 2 7B 一个请求占的显存 | 上线服务(6.2) | 无 |
+| `online_softmax.py` | FlashAttention 的分块 softmax(在线 softmax)和直接算的最大差;T = 4096 时一层分数表的大小 | 上线服务(6.3) | torch |
+| `fwd_scan_gpu.py` | GPU 上 gpt2 一次前向新喂 1~16 个 token 的耗时(写文章时在 Colab T4 上跑) | 投机解码(5.1) | gpt2 权重、GPU |
+| `spec_gpu.py` | `spec.py` 的 GPU 版贪心投机解码,float16,可换大模型(如 gpt2-large) | 投机解码(5.1) | gpt2、distilgpt2 权重、GPU |
 | `results/bench_kv.json` | 写文章时 `bench_kv.py` 的结果(文章 KV 缓存测速图的数据) | KV 缓存 | |
 | `results/spec.json` | 写文章时 `spec.py` 的结果(文章投机解码结果图的数据) | 投机解码 | |
 
@@ -44,6 +50,10 @@ python hand.py
 python toy.py
 python sim_sampling.py
 python mm_scan.py
+python quant_scope.py                                    # 不到 1 秒
+python batch_sim.py                                      # 不到 1 秒
+python paged_calc.py                                     # 不到 1 秒
+python online_softmax.py                                 # 不到 1 秒
 PYTHONPATH=../1.6-gpt-from-scratch python demos/kv_same.py # 几秒
 PYTHONPATH=../1.6-gpt-from-scratch python demos/kv_one_step.py # 几秒
 PYTHONPATH=../1.6-gpt-from-scratch python check_kv.py    # 约 1 分钟
@@ -55,7 +65,17 @@ python sample_gpt2.py                                    # 约 9 分钟
 python spec.py                                           # 约 9 分钟,写 spec.json
 ```
 
-时间是整理时在 2 核 CPU 上的实测。都没有命令行参数,也都不需要 GPU。
+时间是整理时在 2 核 CPU 上的实测。上面这些都没有命令行参数,也都不需要 GPU。
+
+`fwd_scan_gpu.py`、`spec_gpu.py` 要 GPU。写文章时在 Colab 的免费 T4 上跑:先选 GPU 运行时,再运行下面两行(没有 GPU 时会退回 CPU,数字和文章不可比):
+
+```bash
+python fwd_scan_gpu.py
+python spec_gpu.py gpt2 distilbert/distilgpt2 2 4
+python spec_gpu.py gpt2-large distilbert/distilgpt2 2 4
+```
+
+`spec_gpu.py` 截断缓存时用 `cache.crop(-删几个)`,因为有的 transformers 版本的 `crop` 只收负数;`spec.py` 用的是正数参数,在云服务器的 transformers 5.14.1 上能正常截断,所以没改。
 
 ### 生成的文件
 
@@ -129,12 +149,24 @@ KV 缓存:
 - 1.6 文章写过「CPU 上不缓存生成 100 个字符 28.18 秒」,那次是在同一脚本里先跑了几步训练后测的;这里两次单独测分别是 5.02 秒(写文章时)和 4.07 秒(整理时)。
 
 量化:
-- `toy.py`:输出和文章逐字一致。
+- `toy.py`:输出和文章逐字一致。2026-12-28 把 float 读回那一行的打印格式改短(去掉 `torch.` 和列表括号),数字不变。
 - `gpt2_quant.py`:五种方案的损失、困惑度、缩放系数个数、相对误差、推算大小、生成文字都和文章逐字一致。只有「前向一段用时」不同:这次 5.38~5.80 秒(文章 5.39~5.64 秒),结论「几种方案用时没有差别」不变。
 - 和写文章时的原始脚本比,删了 `os.environ["HF_HUB_OFFLINE"] = "1"` 一行,`input.txt` 从写作机器上的路径改成读当前目录。
+
+量化(4.3,2026-12-28 重新优化时新增):
+- `quant_scope.py`:按张量 31 个数变成 0、按通道 9 个、按组 4 个,平均绝对误差 0.2325、0.0710、0.0402,和文章逐字一致。
 
 投机解码:
 - `sim_sampling.py`、`mm_scan.py` 的非计时部分(分布、接受比例、9.4 MB、FLOPs)逐字一致;`mm_scan.py` 的计时这次 m = 1 是 325 微秒、m = 2 是 1748 微秒(文章 415 和 1755 微秒),「1 行特别快、2~8 行几乎不变」的现象一致。
 - `spec.py`:9 组「和普通贪心逐 token 相同」全部 True,HF 带草稿和不带草稿也都和手写贪心相同;每组的大模型前向次数、每次产出、接受率(例如提示词 1、k = 2 是 61/82 = 0.744)和文章逐字一致。计时不同:普通贪心这次 5.17~5.33 秒(文章 5.06~5.88 秒),投机解码 6.72~11.02 秒(文章 7.25~11.31 秒),仍然都比普通贪心慢。HF 自带版本在提示词 3 上这次带草稿 5.58 秒、不带 6.66 秒,带草稿反而快(文章那次是 6.05 对 5.57 秒,带草稿慢);其余两个提示词带草稿仍慢约 1.7~1.9 倍。这说明在这台 CPU 上差距接近时,快慢会被计时波动翻过来。gpt2 一次前向喂 1 个 token 这次 55.2 毫秒(文章 44.9 毫秒)。另外这次多打印了两行 transformers 的弃用提示(关于 `generation_config` 和 `MinNewTokensLengthLogitsProcessor`),不影响结果。
 - `fwd_scan.py`:计时这次是 47.5、152.9、145.6、148.8、144.2、206.3、272.9、419.2 毫秒(文章 47.4、146.8、140.0、186.3、275.3、210.4、274.9、430.6 毫秒)。「喂 2 个就跳到约 3 倍、要到 16 个以上平均每个才明显变便宜」一致。文章里 8 个比 16 个还慢(275 对 210 毫秒),这次 8 个是 144 毫秒,说明那一点是计时波动。
 - `results/spec.json`、`results/bench_kv.json` 是写文章时那次的结果,文章的图用的是它们,不是上面整理时的数。
+
+上线服务时的加速(第六节,2026-12-28 重新优化时新增):
+- `batch_sim.py`:4 个请求、2 个位置时静态 13 步空闲 8 格、连续 10 步空闲 2 格;1000 个请求空闲 42.6% 和 0.7%,和文章逐字一致。
+- `paged_calc.py`:预留浪费 85.4%、分页 1.3%,Llama 2 7B 一个请求 1024 MiB 和 152.0 MiB,和文章逐字一致。
+- `online_softmax.py`:分块 softmax 最大差 1.1e-16、分块注意力 2.5e-16,和文章逐字一致。
+
+投机解码 GPU 部分(5.1,2026-12-28 重新优化时新增,Colab T4,只跑了提示词 2、k = 4):
+- `fwd_scan_gpu.py`:喂 1 个 8.96 ms、16 个 14.49 ms。
+- `spec_gpu.py`:gpt2 + distilgpt2 普通贪心 0.98 s、投机解码 0.88 s(1.11 倍),gpt2-large 2.68 s 和 2.67 s(1.01 倍),两组都和普通贪心逐 token 相同。

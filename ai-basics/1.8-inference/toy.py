@@ -15,7 +15,7 @@ print("int4 (PyTorch 无通用 int4 dtype): 有符号范围 -8..7, 对称量化�
 # 同一个数在三种浮点里
 x = torch.tensor([0.1, 1/3, 70000.0, 1e-8])
 for dt in (torch.float32, torch.float16, torch.bfloat16):
-    print(dt, [f"{v:.10g}" for v in x.to(dt).float().tolist()])
+    print(str(dt)[6:], *[f"{v:.10g}" for v in x.to(dt).float().tolist()])  # 去掉 torch. 前缀,一行短于 70 字符
 
 def fq(w, bits):
     qmax = 2 ** (bits - 1) - 1
