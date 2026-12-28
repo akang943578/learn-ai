@@ -1,0 +1,6 @@
+T=1 N=3 best_p=0.7870 min_loss=0.2395
+T=1 N=32 best_p=0.1925 min_loss=1.6478
+T=1 N=32768 best_p=0.0002 min_loss=8.3974
+T=0.07 N=3 best_p=1.0000 min_loss=0.0000
+T=0.07 N=32 best_p=1.0000 min_loss=0.0000
+T=0.07 N=32768 best_p=1.0000 min_loss=0.0000

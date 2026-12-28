@@ -1,0 +1,74 @@
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 9944.14it/s]
+logit_scale = 100.00  (温度 = 0.0100)
+1000 张图编码用时 323.9 秒, 形状 (1000, 512)
+类别计数 [103, 89, 100, 103, 90, 86, 112, 102, 106, 109]
+文字向量形状 (10, 512)
+第 0 张(真实类别 cat):
+  airplane   余弦 0.1747  概率 0.0123
+  automobile 余弦 0.1831  概率 0.0286
+  bird       余弦 0.1949  概率 0.0933
+  cat        余弦 0.2099  概率 0.4165
+  deer       余弦 0.1821  概率 0.0257
+  dog        余弦 0.2041  概率 0.2331
+  frog       余弦 0.1815  概率 0.0244
+  horse      余弦 0.1852  概率 0.0354
+  ship       余弦 0.1974  概率 0.1192
+  truck      余弦 0.1740  概率 0.0115
+只写类名        准确率 0.876
+a photo of a {}. 准确率 0.895
+8 个模板平均     准确率 0.915
+每类准确率(a photo of a {}.):
+  airplane   0.90
+  automobile 0.96
+  bird       0.92
+  cat        0.88
+  deer       0.71
+  dog        0.86
+  frog       0.74
+  horse      1.00
+  ship       0.99
+  truck      0.97
+panda.jpg 概率最高的 4 句:
+  a photo of a panda.        0.9997
+  a photo of a dog.          0.0002
+  a photo of a airplane.     0.0000
+  a photo of a automobile.   0.0000
+apple.jpg 概率最高的 4 句:
+  a photo of a red apple.    0.9998
+  a photo of a ship.         0.0001
+  a photo of a airplane.     0.0000
+  a photo of a automobile.   0.0000
+panda.jpg 只给 CIFAR 10 句时最高的 3 句:
+  a photo of a dog.          0.6139
+  a photo of a horse.        0.1203
+  a photo of a bird.         0.0850
+a photo of a red car.
+  #659  automobile 0.2843
+  #540  automobile 0.2790
+  #351  automobile 0.2756
+  #246  automobile 0.2731
+a photo of a ship at sea.
+  #482  ship       0.2898
+  #166  ship       0.2811
+  #985  ship       0.2808
+  #234  ship       0.2780
+a photo of a horse running on grass.
+  #698  horse      0.3002
+  #417  horse      0.2959
+  #60   horse      0.2925
+  #561  horse      0.2924
+a photo of an animal in the snow.
+  #892  horse      0.2733
+  #606  deer       0.2686
+  #730  deer       0.2620
+  #792  cat        0.2561
+cats.jpg(实际两只猫)数数:
+  a photo of one cats.     0.2604
+  a photo of two cats.     0.5384
+  a photo of three cats.   0.1465
+  a photo of four cats.    0.0548
+苹果原图 / 贴了 iPod 纸条:
+  a photo of an apple.   0.9560 / 0.0177
+  a photo of an iPod.    0.0026 / 0.9818
+  a photo of a phone.    0.0001 / 0.0001
+  a photo of a fruit.    0.0414 / 0.0004

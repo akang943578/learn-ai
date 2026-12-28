@@ -1,0 +1,6 @@
+step   0 loss 8.118 acc@8 0.130 acc@100 0.012 T 0.071
+step 100 loss 0.056 acc@8 1.000 acc@100 0.989 T 0.070
+step 200 loss 0.025 acc@8 1.000 acc@100 0.995 T 0.062
+step 300 loss 0.011 acc@8 0.999 acc@100 0.997 T 0.056
+step 400 loss 0.008 acc@8 1.000 acc@100 0.998 T 0.053
+step 500 loss 0.012 acc@8 1.000 acc@100 0.998 T 0.049
