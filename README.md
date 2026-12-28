@@ -28,6 +28,7 @@
 | 2.1 | 卷积与 ResNet:卷积为什么适合图像,残差为什么让网络能变深 | https://edgeever.jklands.com/share/ai-2-1-cnn-resnet | [ai-basics/2.1-cnn-resnet](ai-basics/2.1-cnn-resnet) |
 | 2.2 | ViT:把图片当作 token 序列 | https://edgeever.jklands.com/share/ai-2-2-vit | [ai-basics/2.2-vit](ai-basics/2.2-vit) |
 | 2.3 | CLIP:图文对齐 | https://edgeever.jklands.com/share/ai-2-3-clip | [ai-basics/2.3-clip](ai-basics/2.3-clip) |
+| 2.4 | 视觉语言模型 | https://edgeever.jklands.com/share/ai-2-4-vlm | [ai-basics/2.4-vlm](ai-basics/2.4-vlm) |
 
 ## 怎么运行
 

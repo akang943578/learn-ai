@@ -1,0 +1,82 @@
+torch 2.13.0+cu130 transformers 5.14.1
+cpu threads 2
+img 2153 (640, 480)
+img 39769 (640, 480)
+img 1000 (640, 480)
+lic 1000 Attribution License
+   flickr http://farm5.staticflickr.com/4115/4906536419_6113bd7de4_z.jpg
+lic 2153 Attribution-ShareAlike License
+   flickr http://farm3.staticflickr.com/2220/2535221304_39d9542f76_z.jpg
+lic 39769 Attribution-ShareAlike License
+   flickr http://farm1.staticflickr.com/60/210383891_f91a89fd5e_z.jpg
+objs 2153 [('baseball bat', 1), ('person', 4)]
+objs 39769 [('bed', 1), ('cat', 2), ('couch', 1), ('remote', 2)]
+objs 1000 [('backpack', 2), ('handbag', 2), ('person', 12), ('tennis racket', 1)]
+ann time 24s
+avail 6680 MB
+load 4s
+rss after load 0.87 GiB
+vision depth 32
+vision embed_dim 1280
+vision num_heads 16
+vision patch_size 14
+vision spatial_merge_size 2
+vision temporal_patch_size 2
+vision hidden_size 1536
+text hidden_size 1536
+text num_hidden_layers 28
+text num_attention_heads 12
+text num_key_value_heads 2
+text intermediate_size 8960
+text vocab_size 151936
+params total 2209M
+  visual (model.visual) 665M
+    of which merger 34.1M
+  rest (LLM+lm_head) 1544M
+merger: PatchMerger(
+  (ln_q): LayerNorm((1280,), eps=1e-06, elementwise_affine=True, bias=True)
+  (mlp): Sequential(
+    (0): Linear(in_features=5120, out_features=5120, bias=True)
+    (1): GELU(approximate='none')
+    (2): Linear(in_features=5120, out_features=1536, bias=True)
+  )
+)
+== 3.3 template ==
+template (pads collapsed):
+  <|im_start|>system
+  You are a helpful assistant.<|im_end|>
+  <|im_start|>user
+  <|vision_start|><|image_pad|>×1<|vision_end|>图里有几个人,他们在做什么?<
+  |im_end|>
+  <|im_start|>assistant
+  
+input input_ids (1, 263) torch.int64
+input attention_mask (1, 263) torch.int64
+input mm_token_type_ids (1, 263) torch.int64
+input pixel_values (936, 1176) torch.float32
+input image_grid_thw (1, 3) torch.int64
+seq len 263 image_pad 234 other 29
+grid_thw [[1, 26, 36]]
+merger in  (936, 1280)
+merger out (234, 1536)
+== 3.2 QA ==
+-- img 1000 | 图里有几个人,他们在做什么?
+  图中有13个人，他们在打网球。
+   in=263 img_tok=234 new=11 t=116.7s rss=6.12GiB
+-- img 1000 | 图里有几个人戴帽子?
+  图里有12个人戴帽子。
+   in=262 img_tok=234 new=10 t=111.9s rss=6.12GiB
+-- img 2153 | 图里有几个人,他们在做什么?
+  图中有三个人，他们在打棒球。
+   in=263 img_tok=234 new=11 t=112.9s rss=6.12GiB
+-- img 39769 | 图里有几只猫,它们在做什么?
+  图里有两只猫，它们在沙发上休息。
+   in=266 img_tok=234 new=12 t=90.1s rss=6.12GiB
+-- img 39769 | 图里有几个遥控器?
+  图里有两个遥控器。
+   in=261 img_tok=234 new=7 t=52.7s rss=6.12GiB
+-- img 39769 | 图里的狗是什么颜色的?
+  狗(543,51),(1000,784)(13,111),(49
+  4,984)
+   in=262 img_tok=234 new=40 t=84.5s rss=6.12GiB
+done

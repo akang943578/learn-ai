@@ -1,0 +1,3 @@
+torch.float32   64x1536 @ 1536x1536      12 ms
+torch.bfloat16  64x1536 @ 1536x1536     782 ms
+torch.float16   64x1536 @ 1536x1536    2536 ms

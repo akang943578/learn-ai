@@ -1,0 +1,11 @@
+== 第一阶段 第 1 条  image=00453/004539375.jpg
+[human] Render a clear and concise summary of the photo. ⏎
+        <image>
+[gpt] select luxury furniture 3 - inch gel memory foam
+        mattress topper
+== 第二阶段 第 1 条  image=coco/train2017/000000033471.jpg
+[human] <image> ⏎ What are the colors of the bus in the image?
+[gpt] The bus in the image is white and red.
+[human] What feature can be seen on the back of the bus?
+[gpt] The back of the bus features an advertisement.
+投影层参数 = 20,979,712

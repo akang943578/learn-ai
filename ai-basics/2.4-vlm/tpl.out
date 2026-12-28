@@ -1,0 +1,29 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+== 套模板后的文本(图片还没展开)
+<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>图里有几个人,他们在做什么?<|im_end|>
+<|im_start|>assistant
+
+<|vision_start|>   编号 151652
+<|image_pad|>      编号 151655
+<|vision_end|>     编号 151653
+== 处理 640x480 图片之后
+序列总长 420 其中 image_pad 391 其余 29
+image_grid_thw [[1, 34, 46]]
+pixel_values 形状 (1564, 1176)
+展开后开头: <|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|image_pad|><|image_pad|> ...
+展开后结尾: ...<|image_pad|><|image_pad|><|vision_end|>
+在 vision_start 之后、vision_end 之前全是 image_pad: True
+== 不同尺寸的图像 token 数
+        原图        缩放后        网格  token
+  224x224    224x224    16x16       64
+  336x336    336x336    24x24      144
+  640x480    644x476    34x46      391
+ 1280x960   1288x952    68x92     1564
+ 1920x1080  1932x1092   78x138    2691
+ 4032x3024  4032x3024  216x288   15552
