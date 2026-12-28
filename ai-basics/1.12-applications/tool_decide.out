@@ -1,0 +1,63 @@
+GPU: Tesla T4
+
+== Qwen2.5-1.5B-Instruct
+<tool_call> 的编号: 151657
+下一个 token 是 <tool_call> 的概率
+问题       不给工具     清楚说明     模糊说明  清楚时第1名
+算术     0.0000   0.9387   0.9635  '<tool_call>'
+手册     0.0000   0.0222   0.0055  '为了'
+病假     0.0000   0.1314   0.1005  '为了'
+常识     0.0000   0.0018   0.0028  '法国'
+招呼     0.0000   0.0000   0.0000  '你好'
+
+== 格式检查:几张写错的便条交给 run_tool
+  {"name": "calculator", "arguments": {"expression": "37*489"}}
+   -> 18093
+  {"name": "calculator", "arguments": {"expression": 37*489}}
+   -> 错误: 不是合法 JSON
+  {"name": "calculator", "arguments": {"expression": 18093}}
+   -> 错误: 参数应为 ['expression'],且都是字符串
+  {"name": "calc", "arguments": {"expression": "37*489"}}
+   -> 错误: 没有叫 calc 的工具
+  {"name": "calculator", "arguments": {"expr": "37*489"}}
+   -> 错误: 参数应为 ['expression'],且都是字符串
+  {"name": "calculator", "arguments": {"expression": "37乘489"}}
+   -> 错误: SyntaxError: invalid syntax (<unknown>, line 1)
+
+== 约束解码(1.5B):先写好便条开头,只生成 expression
+  问题: 37×489 等于多少?
+   不约束: expression = '37*489'
+     -> 18093
+   约束: expression = '37*489'
+     -> 18093
+  问题: 一打鸡蛋 12 个,买 7 打一共几个?
+   不约束: expression = '12 * 7'
+     -> 84
+   约束: expression = '12 * 7'
+     -> 84
+  问题: 根号 2 乘以 3 等于多少?
+   不约束: expression = 'sqrt(2) * 3'
+     -> 错误: ValueError: 不支持的写法
+   约束: expression = '2**0.5 * 3'
+     -> 错误: ValueError: 不支持的写法
+  问题: 2 的 10 次方是多少?
+   不约束: expression = '2^10'
+     -> 错误: ValueError: 不支持的写法
+   约束: expression = '2**10'
+     -> 错误: ValueError: 不支持的写法
+  问题: 三十七乘以四百八十九是多少?
+   不约束: expression = '37*489'
+     -> 18093
+   约束: expression = '37*489'
+     -> 18093
+  允许的 token 数: 1356 / 151665
+
+== Qwen2.5-3B-Instruct
+<tool_call> 的编号: 151657
+下一个 token 是 <tool_call> 的概率
+问题       不给工具     清楚说明     模糊说明  清楚时第1名
+算术     0.0000   0.9979   0.9976  '<tool_call>'
+手册     0.0000   0.0002   0.0000  'I'
+病假     0.0000   0.0356   0.0175  'To'
+常识     0.0000   0.1407   0.8939  'I'
+招呼     0.0000   0.0000   0.0000  '你好'

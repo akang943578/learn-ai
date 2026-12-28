@@ -15,9 +15,12 @@
 | `rag_exp.py` | 检索分数、真实提示词、12 种口语问法、块大小和 top-k 的命中率表 | 1.4、1.5、1.7 | 从 `rag_min.py` 导入,GPU |
 | `rag_exp2.py` | 要求模型只给数字(开头的例子);换 Qwen2.5-3B-Instruct 对比 | 开头、1.1、1.5 | GPU |
 | `scores_cpu.py` | 只用嵌入模型,算「在家上班」和「远程办公」对 25 块的分数,写 `scores_cpu.json` | 1.7 | CPU,几十秒 |
-| `tools_lib.py` | 两个工具 calculator(ast 白名单求值)和 search_handbook(按两字片段重合查手册)、工具说明 `TOOLS`、带校验的 `run_tool` | 2.5、2.6 | `docs/handbook.md` |
+| `rag_trace.py` | 用一个问题把最小 RAG 从头走一遍,打印每一步的中间结果(向量前 4 个数、25 个分数的前 5 名、提示词 token 数、回答) | 1.8 | GPU 推荐;`docs/handbook.md` 不在时自动下载 |
+| `tools_lib.py` | 两个工具 calculator(ast 白名单求值)和 search_handbook(按两字片段重合查手册)、工具说明 `TOOLS`、带校验的 `run_tool` | 2.5、2.8 | `docs/handbook.md` |
 | `tools_min.py` | 不给工具直接问 3 题;打印模板渲染后的提示词;带工具问 6 题,每题一次完整往返 | 2.1、2.3、2.5 | GPU;Qwen2.5-1.5B-Instruct 约 3 GB |
 | `make_bundle.py` | 把 `tools_lib.py`、`tools_min.py`、`docs/handbook.md` 打包成 `colab_bundle.py`,方便 colab run 上传 | 2.5 | |
+| `tool_decide.py` | 只做前向,量下一个 token 是 `<tool_call>` 的概率(5 个问题 × 不给工具 / 清楚说明 / 模糊说明,1.5B 和 3B);几张写错的便条交给格式检查;expression 参数的约束解码演示 | 2.6、2.8 | GPU;单文件,工具说明内嵌 |
+| `pow_check.py` | 用 `tool_decide.py` 的 `run_tool` 重算约束解码里的乘方表达式,不加载模型 | 2.8 | CPU,不到 1 秒 |
 | `agent_min.py` | Agent 循环(最多 6 轮)、两个工具、3 个多步任务;`--v2`、`--v3`、`--v4` 是 3.4 的第二到四版(第三、四版查手册用向量检索,第四版用 7B 4bit 并加格式检查) | 3.3~3.5、3.7 | GPU、`docs/handbook.md`;`--v4` 需要 bitsandbytes |
 | `colab_bundle_agent.py` | `agent_min.py` 和手册合成的单文件;参数 `v1` 跑 1.5B 和 3B 第一版,`v2`、`v3` 跑 3B 第二、三版,`v4` 跑 7B 4bit(缺 bitsandbytes 时自动安装) | 3.4 | Colab T4 |
 | `eval/make_eval_set.py` | 28 道题的原文,写 `../docs/eval_set.json` | 4.3 | 几秒 |
@@ -45,9 +48,12 @@ colab run --gpu T4 rag_exp.py > rag_exp.out
 colab run --gpu T4 rag_exp2.py > rag_exp2.out
 colab run --gpu T4 rag_exp2.py Qwen/Qwen2.5-3B-Instruct
 python scores_cpu.py > scores_cpu.out
+colab run --gpu T4 rag_trace.py > rag_trace.out
 # 第二节
 python make_bundle.py
 colab run --gpu T4 colab_bundle.py > tools_min.out
+colab run --gpu T4 --timeout 0 tool_decide.py > tool_decide.out
+python pow_check.py > pow_check.out
 # 第三节
 colab run --gpu T4 colab_bundle_agent.py v1 > agent_v1.out
 colab run --gpu T4 colab_bundle_agent.py v2 > agent_v2.out
@@ -105,4 +111,7 @@ top3: 精确 0/28 关键数 21/28 裁判1.5B 25/28 裁判3B 19/28 命中 27/28
 - 所有画图脚本在云服务器上重跑成功,p_map、rag_scores、e_acc 和文章用的图逐字节一致。
 - `eval/make_eval_set.py` 重跑生成的 `docs/eval_set.json` 和提交的逐字节一致;`eval/make_bundle.py` 改成从 `../docs/` 读手册和题集,其余逻辑不变。
 - 跑完后 `rag_min.py` 只改了两处:加上模型名参数、把核心函数的返回拆成两行,计算逻辑不变。
+- `tool_decide.out` 由同一个脚本的两次 T4 运行拼成:调用概率表和格式检查来自第一次;约束解码那段来自第二次(修好了收尾引号被屏蔽、停不下来的问题)。两次之间没有改动概率表和格式检查的代码。
+- 之后 `tool_decide.py` 里的 `eval_safe` 又补上了乘方。`tool_decide.out` 来自补乘方前的同一脚本,补乘方只影响含 `**` 的表达式,也就是约束解码里 `2**0.5 * 3`、`2**10` 两行的计算结果(补前报「不支持的写法」)。当时 Colab 和 Kaggle 都分配不到 T4,这两行用 `pow_check.py` 在 CPU 上重算,结果在 `pow_check.out`。
+- `rag_trace.out` 和 `tool_decide.out` 的第二次运行是在同一次 T4 会话里跑的,只是打包成一个文件上传,逻辑和单独运行相同。
 - Colab 上 GPU 浮点和库版本不同,个别回答可能和 `.out` 不一样。
