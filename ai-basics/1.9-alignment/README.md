@@ -13,6 +13,7 @@
 | `sft.py` | SFT:`mask` 只算回答部分的损失并存 `sft_model/`,`nomask` 是对照组 | 2.3、2.4、4.3 的起点 | gpt2 权重、`data/sft_data.json`;有 GPU 自动用 |
 | `sim.py` | 5 个回答、200 对偏好,用 Bradley-Terry 损失从全 0 学分数 | 3.3 | numpy、torch |
 | `calc.py` | Bradley-Terry 损失和 3 个 token 的 KL 手算表 | 3.2、3.4 | 无 |
+| `sim_kl.py` | 3 个手设回答,奖励模型有漏洞,对比 β=0 和 β=0.5 的强化学习 | 3.4 | numpy |
 | `make_pref.py` | 生成 DPO 偏好数据:48 对,40 训练 8 测试 | 4.3 | 无 |
 | `dpo.py` | 手写 DPO 损失,在 `sft_model/` 上训练 60 步,评估并对比生成 | 4.3 | `sft_model/`、`data/pref_data.json`;有 GPU 自动用 |
 | `run_colab.ipynb` | 在 Colab T4 上依次跑 base_gen.py、sft.py mask、dpo.py | 4.3 | Colab GPU |
@@ -33,6 +34,7 @@
 pip install -r ../../requirements.txt
 python calc.py
 python sim.py
+python sim_kl.py
 python make_data.py    # 覆盖 data/sft_data.json,内容不变
 python make_pref.py    # 覆盖 data/pref_data.json,内容不变
 python base_gen.py     # 约 10 秒
@@ -95,6 +97,7 @@ step 300 loss 0.4134 s +1.68 +0.94 -0.11 -0.39 -2.12
 整理时在云服务器 CPU 上跑过(gpt2 从 Hugging Face 下载),退出码都是 0。
 
 - `sim.py`、`calc.py`、`make_pref.py`:输出和文章逐字一致。
+- `sim_kl.py`:输出和文章 3.4 逐字一致;另存 `sim_kl_hist.npy`(画图用,不提交)。
 - `make_data.py`、`make_pref.py`:生成的 json 和 `data/` 里的逐字节相同。
 - `base_gen.py`:两段生成和文章逐字一致;多打印一行 Hugging Face 的「未登录请求」提示,不影响结果。
 - `sft.py mask`:CPU 上完整跑要约 9 分钟,整理时只做了冒烟。做法是在内存里读入源码,把步数 60 换成 2、测试集取前 2 条后 `exec`,仓库文件不改。打印「设备: cpu」,第 0 步训练损失 2.4668,和文章 CPU 那次一致;训练前测试损失 1.5023 只是前 2 条的平均,和文章 8 条的 1.9411 不可比。能存出 `sft_model/`。
