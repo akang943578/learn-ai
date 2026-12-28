@@ -1,0 +1,18 @@
+cpu
+train (10000, 3, 32, 32) test (2000, 3, 32, 32)
+vit4 params 811,146
+vit4 ep  1 loss 2.037 tr 0.3185 te 0.2910 157.1s
+vit4 ep  2 loss 1.809 tr 0.3580 te 0.3620 147.3s
+vit4 ep  3 loss 1.692 tr 0.3995 te 0.3890 197.0s
+vit4 ep  4 loss 1.620 tr 0.4055 te 0.4125 164.7s
+vit4 done ms/step 4223.2
+vit8 params 823,434
+vit8 ep  1 loss 2.026 tr 0.2960 te 0.2850 36.9s
+vit8 ep  2 loss 1.844 tr 0.3500 te 0.3450 41.3s
+vit8 ep  3 loss 1.746 tr 0.3675 te 0.3565 78.9s
+vit8 ep  4 loss 1.692 tr 0.3910 te 0.3795 49.1s
+vit8 done ms/step 1257.8
+resnet params 811,470
+resnet ep  1 loss 1.853 tr 0.3355 te 0.3265 363.1s
+resnet ep  2 loss 1.498 tr 0.4480 te 0.4340 354.1s
+resnet ep  3 loss 1.320 tr 0.5510 te 0.5210 488.7s
