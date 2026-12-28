@@ -1,6 +1,6 @@
 # 对应文章:第六节 6.4,知识蒸馏小实验(gpt2 当老师,6 层学生)。
 # 来源:写文章时的补充脚本(在 Colab T4 上运行),原样。
-# 运行:在 ai-basics/1.8-inference 下 python kd_gpu.py [步数] [batch] [每几步验证]
+# 运行:在 ai-basics/1.8-inference 下 python kd_gpu.py [步数] [batch] [每几步验证] [老师微调步数]
 # 输入:gpt2 权重、input.txt;建议在 Colab T4 跑(约 5 分钟)。
 import copy, math, os, sys, time, urllib.request
 import torch
@@ -10,6 +10,8 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 STEPS = int(sys.argv[1]) if len(sys.argv) > 1 else 400
 B = int(sys.argv[2]) if len(sys.argv) > 2 else 16
 EVERY = int(sys.argv[3]) if len(sys.argv) > 3 else 100
+# 第 4 个参数:老师先在训练集上微调几步再蒸馏(C 组),0 表示不跑 C
+TFT = int(sys.argv[4]) if len(sys.argv) > 4 else 0
 L, LR, SEED, NVAL = 128, 5e-5, 0, 64
 ALPHA, T = 0.5, 2.0
 dev = "cuda" if torch.cuda.is_available() else "cpu"
@@ -75,7 +77,7 @@ if dev == "cuda":
 teacher.eval().requires_grad_(False)
 print(f"teacher ppl {ppl(teacher):.2f}")
 
-def run(name, use_kd):
+def run(name, use_kd, teacher=teacher):
     torch.manual_seed(SEED)
     st = make_student(base).to(dev)
     npar = sum(p.numel() for p in st.parameters())
@@ -109,6 +111,32 @@ def run(name, use_kd):
             t0 += time.time() - t0 - el  # 不把验证时间算进每步耗时
     return hist
 
+def finetune_teacher(steps):
+    # 老师(12 层)先用交叉熵在同一训练集上微调,用另一个种子取数据
+    torch.manual_seed(SEED + 1)
+    tm = copy.deepcopy(base).float()
+    opt = torch.optim.AdamW(tm.parameters(), lr=LR)
+    g = torch.Generator().manual_seed(SEED + 1)
+    for step in range(steps):
+        ix = torch.randint(0, len(tr) - L - 1, (B,), generator=g)
+        x = torch.stack([tr[i:i + L] for i in ix]).to(dev)
+        y = torch.stack([tr[i + 1:i + L + 1] for i in ix]).to(dev)
+        lg = tm(x, use_cache=False).logits
+        loss = F.cross_entropy(lg.reshape(-1, lg.size(-1)),
+                               y.reshape(-1))
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        opt.step()
+    del opt
+    if dev == "cuda":
+        tm = tm.half()
+    tm.eval().requires_grad_(False)
+    print(f"teacher ft {steps} steps ppl {ppl(tm):.2f}")
+    return tm
+
 hA = run("A ce", False)
 hB = run("B kd", True)
 print("final A", f"{hA[-1][1]:.2f}", "B", f"{hB[-1][1]:.2f}")
+if TFT > 0:
+    hC = run("C kd-ft", True, teacher=finetune_teacher(TFT))
+    print("final C", f"{hC[-1][1]:.2f}")
