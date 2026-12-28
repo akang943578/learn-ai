@@ -29,10 +29,11 @@
 | `online_softmax.py` | FlashAttention 的分块 softmax(在线 softmax)和直接算的最大差;T = 4096 时一层分数表的大小 | 上线服务(6.3) | torch |
 | `fwd_scan_gpu.py` | GPU 上 gpt2 一次前向新喂 1~16 个 token 的耗时(写文章时在 Colab T4 上跑) | 投机解码(5.1) | gpt2 权重、GPU |
 | `spec_gpu.py` | `spec.py` 的 GPU 版贪心投机解码,float16,可换大模型(如 gpt2-large) | 投机解码(5.1) | gpt2、distilgpt2 权重、GPU |
+| `kd_gpu.py` | GPT-2 当老师,从 GPT-2 每两层取一层得到 6 层学生,在 tinyshakespeare 上比较只用交叉熵和蒸馏损失(α = 0.5、T = 2)的验证困惑度 | 蒸馏(6.4) | gpt2 权重、`input.txt`;建议 GPU |
 | `results/bench_kv.json` | 写文章时 `bench_kv.py` 的结果(文章 KV 缓存测速图的数据) | KV 缓存 | |
 | `results/spec.json` | 写文章时 `spec.py` 的结果(文章投机解码结果图的数据) | 投机解码 | |
 
-文章里 KV 缓存部分的三段代码都在 `gpt_kv.py` 里;check_kv.py、bench_kv.py、bench_hf.py、sample_gpt2.py、gpt2_quant.py、spec.py 的代码块是从这些脚本里摘出来的主要部分。每个文件开头的注释写了来源和改动。
+6.4 蒸馏小实验的代码块和输出来自 `kd_gpu.py`(文章里的数是 `python kd_gpu.py 30 4 10` 在 2 核 CPU 上跑的,约 20 分钟)。文章里 KV 缓存部分的三段代码都在 `gpt_kv.py` 里;check_kv.py、bench_kv.py、bench_hf.py、sample_gpt2.py、gpt2_quant.py、spec.py 的代码块是从这些脚本里摘出来的主要部分。每个文件开头的注释写了来源和改动。
 
 `gpt_kv.py` 要 import 1.6 的 `gpt_clean.py`,所以 `check_kv.py`、`bench_kv.py` 运行时用 `PYTHONPATH=../1.6-gpt-from-scratch` 把 1.6 的目录加进去。`check_kv.py` 只用 `input.txt` 建 65 个字符的字符表;`gpt2_quant.py` 读 `input.txt` 的前 10,000 个字符算困惑度。`input.txt` 用 1.6 的 `get_data.sh` 下载到本目录。
 
@@ -69,12 +70,13 @@ python spec.py                                           # 约 9 分钟,写 spec
 
 时间是整理时在 2 核 CPU 上的实测。上面这些都没有命令行参数,也都不需要 GPU。
 
-`fwd_scan_gpu.py`、`spec_gpu.py` 要 GPU。写文章时在 Colab 的免费 T4 上跑:先选 GPU 运行时,再运行下面两行(没有 GPU 时会退回 CPU,数字和文章不可比):
+`fwd_scan_gpu.py`、`spec_gpu.py` 要 GPU,`kd_gpu.py` 建议用 GPU。写文章时在 Colab 的免费 T4 上跑:先选 GPU 运行时,再运行下面两行(没有 GPU 时会退回 CPU,数字和文章不可比):
 
 ```bash
 python fwd_scan_gpu.py
 python spec_gpu.py gpt2 distilbert/distilgpt2 2 4
 python spec_gpu.py gpt2-large distilbert/distilgpt2 2 4
+python kd_gpu.py                 # 默认 400 步、batch 16;文章里是 CPU 缩小版 30 4 10
 ```
 
 `spec_gpu.py` 截断缓存时用 `cache.crop(-删几个)`,因为有的 transformers 版本的 `crop` 只收负数;`spec.py` 用的是正数参数,在云服务器的 transformers 5.14.1 上能正常截断,所以没改。
