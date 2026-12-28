@@ -2,25 +2,24 @@
 
 文章:https://edgeever.jklands.com/share/ai-1-10-reasoning-rl
 
-先用 GPT-2 看「加不加思维链」,再用 5 选 1、10 选 1 的老虎机小模拟手算 REINFORCE 的基线和 GRPO 的优势,最后在一个从零训练的小 GPT 上做两位数加法的强化学习(可验证奖励 + GRPO 式),并和继续 SFT 对比。所有程序在云服务器 CPU(2 核 ARM,约 11 GB 内存,没有 GPU)上跑过。
+先用 GPT-2 看「给带步骤的例题」对小模型有没有用,再用猜答案小游戏和判分程序手算强化学习、基线、GRPO 的优势,最后在一个从零训练的小 GPT 上做三位数加法:预热时教两种写法(直接答、先写步骤),RL 只按最终答案给分,看模型最后选哪种写法。
 
 ## 文件
 
 | 文件 | 内容 | 对应文章 | 需要什么 |
 | --- | --- | --- | --- |
-| `demo_gpt2.py` | gpt2 直接问和 few-shot 思维链各做 20 道两位数加法 | 1.2 | gpt2 权重 |
-| `bandit.py` | 5 选 1 的 REINFORCE,有无基线、奖励整体加 1 | 2.6 | torch,几秒 |
-| `fig/a_figs.py` | 第一、二节的两张图 a_think、a_reinforce | 一、二 | 先跑 `bandit.py` |
-| `b_grpo.py` | GRPO 流程图和 3 组奖励的优势手算 | 3.2 | numpy、matplotlib |
-| `b_clip.py` | 裁剪手算表,一组里有对有错的概率表 | 3.2、3.3 | 无 |
-| `b_lr.py` | 10 选 1 上三种优势写法的学习率网格、梯度噪声、步长对齐,画 b_lr 图 | 3.4 | numpy、matplotlib,约 1 分钟 |
-| `arith_data.py` | 字符表、题目划分、评分、测试;从 `../1.6-gpt-from-scratch/gpt_clean.py` 导入 GPT | 4.1 | 先有 1.6 的目录 |
-| `arith_sft.py` | SFT 预热到测试准确率 40%,存 `sft.pt` | 4.2 | CPU 约 2 分钟 |
-| `arith_rl.py` | GRPO 式 RL(无 KL、KL 0.05)和继续 SFT 各 150 步,存 `rl_result.json` | 4.3~4.6 | `sft.pt`,CPU 约 15 分钟 |
-| `fig/c_plot.py` | 第四节的 c_rl_curve 图 | 4.4 | `rl_result.json` |
+| `demo_gpt2.py` | gpt2 直接问和思维链提示各做 20 道两位数加法 | 1.3 | gpt2 权重(第一次运行自动下载),CPU 约 1 分钟 |
+| `game.py` | 三选一猜答案小游戏的手算和 30 轮模拟,奖励全正、减平均、token 例子、GRPO 手算;写出 `game_curves.npy` | 3.1~3.5 | numpy,1 秒 |
+| `judge.py` | 判分程序(格式分 + 准确分),给四份回答打分并算组内优势 | 3.4、3.5 | numpy,1 秒 |
+| `bandit.py` | 5 选 1,有无基线、奖励整体加 1 的对比;写出 `bandit_curves.pt` | 3.2 | torch,几秒 |
+| `cot_rl.py` | 三位数加法。设置 A 预热时一半写步骤,设置 B 只有 10% 写步骤;之后做 GRPO 式 RL,只按最终答案给分;设置 A 另做继续 SFT 对照;写出 `cot_result.json`。自包含,GPT 类复制自 1.6 的 `gpt_clean.py` | 第四节 | 有 GPU 更快:Colab T4 约 6 分钟(含开机);CPU 很慢 |
+| `fig/p_map.py` | 开头的全篇路线图 p_map | 开头 | matplotlib |
+| `fig/w1_compare.py` | 第一节的对比图 w1_compare(手写示意) | 1.1 | matplotlib |
+| `fig/w2_figs.py` | 第二节的 w2_loop、w2_emerge | 2.3、2.4 | matplotlib |
+| `fig/w3_figs.py` | 第三节的 w3_game、w3_grpo | 3.1、3.5 | 先跑 `game.py` |
+| `fig/a_figs.py` | 第三节的 a_reinforce(另一张 a_think 是旧版文章用的) | 3.2 | 先跑 `bandit.py` |
+| `fig/w4_plot.py` | 第四节的 w4_curve | 4.5 | `cot_result.json` |
 | `fig/base.py`、`fig/chk.py` | 画图的公共样式和文字重叠检查 | | |
-
-`b_clip.py` 是把写文章时在命令行里算的两张表整理成文件,逻辑相同。`b_lr.py` 多了一个 `wide` 参数,对应文章里把学习率网格扩到 0.2~51.2 的那次。其余脚本只改了文件头注释,`demo_gpt2.py` 删了 `HF_HUB_OFFLINE`,`arith_data.py` 把 1.6 的路径改成相对路径。
 
 ## 运行
 
@@ -28,46 +27,56 @@
 
 ```bash
 pip install -r ../../requirements.txt
-python b_clip.py
-python b_grpo.py          # 要先有 fig/ 目录里的 base.py、chk.py(已在仓库里)
+python demo_gpt2.py
+python game.py
+python judge.py
 python bandit.py
-python b_lr.py            # python b_lr.py wide 是扩大网格那次
-python demo_gpt2.py       # 约 5 分钟,gpt2 第一次运行自动下载
-python arith_sft.py       # 约 2 分钟
-python arith_rl.py        # 约 15 分钟
+python cot_rl.py smoke    # 冒烟:每段只跑 1~2 步,测试集只用 16 题
+python cot_rl.py          # 正式:有 GPU 自动用
+colab run --gpu T4 cot_rl.py > cot_rl.out   # 写文章时用的方式
+cd fig
+python p_map.py
+python w1_compare.py
+python w2_figs.py
+python w3_figs.py ../game_curves.npy
+python a_figs.py
+python w4_plot.py
 ```
 
-### 生成的文件
+`colab run` 是 Google Colab 的命令行工具(google-colab-cli),自动开一台 T4 机器、跑完、关机。这时 `cot_result.json` 写在远端,脚本最后把同样的 JSON 打印在 `@@JSON@@` 和 `@@END@@` 两行之间,从 stdout 里切出来存成 `cot_result.json` 即可。
 
-| 文件 | 由谁生成 |
-| --- | --- |
-| `bandit_curves.pt` | `bandit.py` |
-| `b_lr.pkl`、`fig/b_lr.png`、`fig/b_grpo.png` | `b_lr.py`、`b_grpo.py` |
-| `sft.pt` | `arith_sft.py` |
-| `rl_result.json` | `arith_rl.py` |
-
-这些文件都不提交(`.gitignore` 已挡住 `*.pt`、`*.json`)。
+生成的 `*.pt`、`*.json`、`*.npy`、图片不提交(`.gitignore` 挡住 `*.pt`、`*.json`)。
 
 ### 预期输出的关键行
 
-`arith_sft.py`:
+`judge.py`:
 
 ```text
-step 280 loss 0.401 acc 0.400
-stop at 280, 106s, acc 0.400
+回答1: 格式 1 准确 1 奖励 2
+回答2: 格式 1 准确 0 奖励 1
+回答3: 格式 0 准确 1 奖励 1
+回答4: 格式 1 准确 1 奖励 2
+组平均 1.5 标准差 0.5
+优势 [ 1. -1. -1.  1.]
 ```
 
-`arith_rl.py` 的 RL(无 KL)最后一行:
+`cot_rl.py`(写文章时 T4 上的一次运行):
 
 ```text
-rl b=0.0 s150 acc 0.752 rw 0.48 347s
+w0.5 s 300 acc 0.368 st 0.65 d 0.01 s 0.58
+rl s200 acc 0.952 st 1.00 len 26.2 rw 0.92
+sft s200 acc 0.292 st 0.30 len 11.6 rw 0.00
+w0.1 s 500 acc 0.392 st 0.00 d 0.39 s 0.24
+rl s200 acc 0.914 st 0.00 len 5.6 rw 0.84
 ```
 
-`b_lr.py` 中 G=4、学习率 0.1 的达到 0.9 的步数:无基线 240,组均值基线 320,GRPO 式 145。
+前三行是设置 A(预热、RL 200 步、继续 SFT 200 步),后两行是设置 B。GPU 上的随机数和 CPU 不同,换机器后数字会变。
 
 ## 和文章对照
 
-- `bandit.py`、`b_clip.py`、`b_grpo.py`、`b_lr.py`、`b_lr.py wide`:在云服务器上重跑,输出和文章用的 `.out` 逐字节一致(b_grpo 多一行画图时的「文字 6 重叠 []」检查输出)。
-- `demo_gpt2.py`:重跑结果和文章一致:47+38 两种方式都答错,20 道题 `{'direct': 0, 'few-shot CoT': 0}`;多出的只是模型加载进度条和 Hugging Face 的提示。
-- `arith_sft.py`、`arith_rl.py`:完整跑要约 2 分钟和 15 分钟,整理时只做冒烟:在内存里把步数改小(预热 20 步,RL 和继续 SFT 各 4 步),仓库文件不改。预热 20 步的输出「step 20 loss 1.615 acc 0.010」和文章 4.2 的表一致,RL 和继续 SFT 都能跑完并写出结果。4 步的准确率和文章不可比。文章第四节的 40.0%、75.2%、82.0%、73.0% 来自写文章时的完整运行。
-- 计时类数字(106 秒、347 秒、65 秒)和机器有关,每次运行都会变;RL 只跑了一个随机种子。
+- `judge.py`、`game.py`:整理进仓库后在云服务器 CPU 上重跑,输出和文章用的 `.out` 逐字节一致。
+- `bandit.py`:重跑的梯度方差 1.2440、0.0954 和文章 3.2 的表一致。
+- `demo_gpt2.py`:和上一版文章同一个脚本,输出 `{'direct': 0, 'few-shot CoT': 0}`。
+- `cot_rl.py`:正式结果来自写文章时在 Colab T4 上的一次完整运行(文章第四节的 36.8%、95.2%、29.2%、39.2%、91.4%)。整理进仓库后只在云服务器 CPU 上跑了 `smoke`,能跑完并写出 `cot_result.json`,`w4_plot.py` 能读它画图;冒烟只有 1~2 步,数字和文章不可比。
+- 每组设置只跑了一个随机种子;秒数只代表那一次运行。
+- 上一版文章用的 `arith_data.py`、`arith_sft.py`、`arith_rl.py`(两位数加法 RL)、`b_clip.py`、`b_grpo.py`、`b_lr.py`、`fig/c_plot.py` 新版不再引用,已从本目录删除,需要时看 git 历史。

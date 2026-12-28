@@ -1,5 +1,5 @@
-# 对应文章:第一节 a_think 图、第二节 a_reinforce 图。
-# 来源:写文章时的原始脚本;a_reinforce 读 bandit.py 写出的 bandit_curves.pt。
+# 对应文章:第三节 3.2 小节的图 a_reinforce(读 bandit.py 写出的 bandit_curves.pt)。另一张 a_think 是旧版文章第一节的图,新版不再用。
+# 来源:写文章时的原始脚本。
 # 运行:先在上一级目录 python bandit.py,再 cd fig; python a_figs.py
 # 输入:../bandit_curves.pt;图写在当前目录。
 import sys; sys.path.insert(0,'.')
