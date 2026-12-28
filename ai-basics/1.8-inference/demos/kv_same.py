@@ -23,16 +23,14 @@ def k_pos0(s):
     return {i: ks[i][0].clone() for i in ks}     # 每层位置 0 的 k
 
 base = k_pos0("R")
-for s in ["R", "RO", "ROM", "ROME"]:
-    k = k_pos0(s)
-    diff = max((k[i] - base[i]).abs().max().item() for i in k)
-    print(f"喂 {s!r:7} 第1层 k[0][:4] = {[round(x, 4) for x in k[0][:4].tolist()]}"
-          f"  第6层 k[0][:4] = {[round(x, 4) for x in k[5][:4].tolist()]}  6 层全部 384 个数和第 1 步的最大差 {diff:.1e}")
-
-k = k_pos0("JOME")                               # 对照:把位置 0 的 'R' 换成 'J'
-diff = max((k[i] - base[i]).abs().max().item() for i in k)
-print(f"喂 'JOME'  第1层 k[0][:4] = {[round(x, 4) for x in k[0][:4].tolist()]}"
-      f"  第6层 k[0][:4] = {[round(x, 4) for x in k[5][:4].tolist()]}  和 'R' 的最大差 {diff:.1e}")
+res = {s: k_pos0(s) for s in ["R", "RO", "ROM", "ROME", "JOME"]}  # 最后一个是对照:位置 0 换成 'J'
+for L in (0, 5):                                 # 第 1 层、第 6 层各打印一组
+    print(f"第{L + 1}层 位置 0 的 k 前 4 个数")
+    for s, k in res.items():
+        print(f"  喂 {s!r:7} {[round(x, 4) for x in k[L][:4].tolist()]}")
+print("6 层全部 384 个数和喂 'R' 时的最大差")
+for s, k in res.items():
+    print(f"  喂 {s!r:7} {max((k[i] - base[i]).abs().max().item() for i in k):.1e}")
 
 with torch.no_grad():                            # 缓存放在哪:用 gpt_kv.py 带缓存地喂 'ROME',看缓存里 k 的设备
     _, caches = m.forward_kv(torch.tensor([[stoi[c] for c in "ROME"]]), [None] * 6)

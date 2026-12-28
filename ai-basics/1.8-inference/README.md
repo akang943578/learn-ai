@@ -13,6 +13,7 @@
 | `gpt_kv.py` | 1.6 的 `GPT` 的子类 `GPTKV`,加了 `attn_kv`、`forward_kv`、`generate_kv` 三个方法(带 KV 缓存) | KV 缓存 | 1.6 的 `gpt_clean.py` |
 | `check_kv.py` | 同一个随机初始化的模型,有缓存和没缓存各生成 200 个字符,逐字比对、比 logits | KV 缓存 | `gpt_kv.py`、`input.txt` |
 | `demos/kv_same.py` | 不带缓存分别喂 'R'、'RO'、'ROM'、'ROME',打印第 1 层和第 6 层里位置 0 的 k,看它不随后面的字符变;换成 'JOME' 作对照;最后打印缓存里 k 所在的设备 | KV 缓存 | 1.6 的 `gpt_clean.py`、`gpt_kv.py`、`input.txt` |
+| `demos/kv_one_step.py` | 带缓存先喂 'ROM' 再喂 'E',打印第 1 层第 1 个头里 E 对 R、O、M、E 的注意力权重、缓存长度 3 → 4,检查 R、O、M 的 k、v 没变 | KV 缓存 | 1.6 的 `gpt_clean.py`、`gpt_kv.py`、`input.txt` |
 | `bench_kv.py` | 有缓存和没缓存各生成 50/100/200/255 个字符,3 次取中位数;写满 256 个位置后数缓存大小 | KV 缓存 | `gpt_kv.py` |
 | `bench_hf.py` | Hugging Face gpt2 的 `generate` 开、关 `use_cache` 各生成 100 个 token | KV 缓存 | gpt2 权重 |
 | `toy.py` | 查 float32/float16/bfloat16/int8 的范围和精度;5 个手设权重的 int8、int4 量化;离群值例子 | 量化 | 无 |
@@ -44,6 +45,7 @@ python toy.py
 python sim_sampling.py
 python mm_scan.py
 PYTHONPATH=../1.6-gpt-from-scratch python demos/kv_same.py # 几秒
+PYTHONPATH=../1.6-gpt-from-scratch python demos/kv_one_step.py # 几秒
 PYTHONPATH=../1.6-gpt-from-scratch python check_kv.py    # 约 1 分钟
 PYTHONPATH=../1.6-gpt-from-scratch python bench_kv.py    # 约 3 分钟,写 bench_kv.json
 python bench_hf.py                                       # 约 2 分钟
@@ -112,14 +114,15 @@ n=255 有缓存    2.73 秒 每字   10.7 毫秒 | 没缓存   20.72 秒 每字 
 
 ## 和文章对照
 
-整理时在云服务器 CPU 上把 12 个文件都跑了一遍(后来补的 demos/kv_same.py 单独跑过)(gpt2、distilgpt2 读本机缓存),退出码都是 0。计时类的数字每次运行都会变(机器上还有别的程序),下面只把非计时的结果当作「一致」的依据。
+整理时在云服务器 CPU 上把 12 个文件都跑了一遍(后来补的 demos/kv_same.py、demos/kv_one_step.py 单独跑过)(gpt2、distilgpt2 读本机缓存),退出码都是 0。计时类的数字每次运行都会变(机器上还有别的程序),下面只把非计时的结果当作「一致」的依据。
 
 推理与采样:
 - `hand.py`:输出和写文章时逐字一致(概率、top-p 留下的 token、重复惩罚后的分数、0.778 毫秒、0.0038 毫秒、203 倍)。
 - `sample_gpt2.py`:六种方法生成的文字、重复 3-gram 占比(贪心 22/38 = 57.9% 等)、10 个种子的逐个占比、两条「手写 == generate: True」都和文章逐字一致。不同的只有计时:每种方法的用时这次是 10.2~11.7 秒(文章 10.3~13.1 秒);一次前向输入 1 个 token 这次 40.5 毫秒、64 个 token 422.4 毫秒(文章是 56.3 和 456.2 毫秒)。
 
 KV 缓存:
-- `demos/kv_same.py`:输出和文章逐字一致(四步里位置 0 的 k 前 4 个数相同,最大差 1.5e-06;'JOME' 最大差 1.5;设备 cpu)。
+- `demos/kv_same.py`:输出和文章逐字一致(四步里位置 0 的 k 前 4 个数相同,最大差 1.5e-06;'JOME' 最大差 1.5;设备 cpu)。打印格式后来改成每行一项,数字和改前相同。
+- `demos/kv_one_step.py`:输出和文章逐字一致(4 个权重 0.3042、0.2517、0.2017、0.2424,缓存形状 (1, 6, 3, 64) → (1, 6, 4, 64),True)。
 - `check_kv.py`:输出和文章逐字一致(207 个字符相同,logits 最大差 2.29e-06,缓存形状 (1, 6, 207, 64),后两项 True)。
 - `bench_kv.py`:缓存大小 4,718,592 字节和形状 (1, 6, 256, 64) 一致。计时不同:255 个字符这次有缓存 2.85 秒、不缓存 20.36 秒、快 7.1 倍(文章 2.73、20.72 秒、7.6 倍);100 个字符这次 0.96 秒和 4.07 秒(文章 1.12 和 5.02 秒)。趋势(不缓存每字越写越慢、有缓存基本不变、倍数随长度增大)一致。
 - `bench_hf.py`:「两种输出相同: True」和生成开头一致。计时这次有缓存 5.38 秒、不缓存 28.08 秒(文章 5.24 和 26.75 秒)。
