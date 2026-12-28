@@ -1,4 +1,4 @@
-# 对应文章:第二节 2.3、2.4 小节,也是第四节 DPO 的起点。
+# 对应文章:第二节 2.4、2.5 小节,也是第四节 DPO 的起点。
 # 来源:写文章时的原始脚本加了自动选设备(有 GPU 用 cuda),关了进度条,删了 HF_HUB_OFFLINE;数据改读 data/。
 # 运行:在 ai-basics/1.9-alignment 下 python sft.py mask(对照组 nomask)
 # 输入:gpt2 权重、data/sft_data.json;CPU 约 9 分钟,Colab T4 约 30 秒。

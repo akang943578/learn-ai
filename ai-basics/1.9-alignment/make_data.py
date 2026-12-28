@@ -1,4 +1,4 @@
-# 对应文章:第二节 2.2 小节「32 条自编的指令,另留 8 条测试」。
+# 对应文章:第二节 2.1 小节(40 条自编问答,32 训练 8 测试)。
 # 来源:写文章时的原始脚本;输出路径从当前目录改成 data/sft_data.json。
 # 运行:在 ai-basics/1.9-alignment 下 python make_data.py
 # 输入:无。会覆盖 data/sft_data.json(内容和仓库里的一样)。

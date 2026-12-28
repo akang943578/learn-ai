@@ -1,4 +1,4 @@
-# 对应文章:第四节 4.3 小节「在 SFT 模型上做一轮 DPO」。
+# 对应文章:第四节 4.4 小节「在 SFT 模型上做一轮 DPO」。
 # 来源:写文章时在 Colab 上跑的脚本;去掉了写作机器上的模型路径,数据改读 data/。
 # 运行:在 ai-basics/1.9-alignment 下先 python sft.py mask,再 python dpo.py
 # 输入:sft.py 存的 sft_model/、data/pref_data.json;T4 上约 30 秒,CPU 上没完整跑过。

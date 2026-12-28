@@ -1,4 +1,4 @@
-# 对应文章:第三节 3.2、3.4 小节的手算表(Bradley-Terry 损失、KL)。
+# 对应文章:第三节 3.3 小节(Bradley-Terry 损失)、3.4 小节(KL)的手算表。
 # 来源:写文章时的原始脚本,原样。
 # 运行:在 ai-basics/1.9-alignment 下 python calc.py
 # 输入:无。

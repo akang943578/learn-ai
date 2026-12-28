@@ -1,4 +1,4 @@
-# 对应文章:第四节 4.3 小节的偏好数据(48 对)。
+# 对应文章:第三节 3.1 小节的例子、第四节 4.4 小节的偏好数据(48 对)。
 # 来源:写文章时的原始脚本;输出路径改成 data/pref_data.json。
 # 运行:在 ai-basics/1.9-alignment 下 python make_pref.py
 # 输入:无。会覆盖 data/pref_data.json(内容和仓库里的一样)。
