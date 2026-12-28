@@ -1,0 +1,71 @@
+# 2.1 卷积与 ResNet
+
+文章:https://edgeever.jklands.com/share/ai-2-1-cnn-resnet
+
+全篇用 CIFAR-10 测试集第 0 张猫图(32×32)当例子。开头把猫右移 4 像素,看全连接网络的输入变了多少;第一节手算卷积、用手设的核和 ImageNet 预训练 ResNet-18 看特征图和感受野;第二节从零写一个 14 万参数的小 CNN,和参数量相同的全连接网络比;第三节训练 plain-20、plain-56、ResNet-20、ResNet-56,看网络变深后训练误差的变化和各层梯度范数。
+
+运行环境:开头、第一节、第二节在云服务器 CPU(2 核 ARM,约 11 GB 内存,没有 GPU)上跑过。第二节写作时 GPU 排不上,文中是缩小版(训练集前 1 万张、3 轮)。第三节在 Kaggle 免费 T4 GPU 上用全部 5 万张训练 8 轮。
+
+## 文件
+
+| 文件 | 内容 | 对应文章 | 需要什么 |
+| --- | --- | --- | --- |
+| `get_cats.py` | 从 Hugging Face 数据集 uoft-cs/cifar10 下载测试集,取前 12 张猫存成 `cats.npy` | 全篇 | 联网,约 24 MB |
+| `cats.npy` | `get_cats.py` 的输出(12×32×32×3,uint8),已附上 | 全篇 | |
+| `open_demo.py` | 猫右移 4 像素,3072 个数变了多少、去均值余弦相似度、全连接第一层参数量 | 开头 | 几秒 |
+| `s1_conv.py` | 像素形状、平移后余弦相似度、手算卷积核对、先移再卷 vs 先卷再移、形状和参数表 | 1.1~1.6 | CPU 几秒 |
+| `s1_resnet18.py` | torchvision ImageNet 预训练 ResNet-18:第 1 层核、各段特征图、感受野;写 `feats.npz` | 1.7 | CPU 约 10 秒;首次下载约 45 MB 权重 |
+| `prep_npz.py` | 把 CIFAR-10 的两个 parquet 转成 `data/train.npz`、`data/test.npz` | 第二节 | 先下载 parquet(见下) |
+| `train_cnn.py` | 训练小 CNN、同参数量 MLP、大 MLP;参数 `[轮数,默认 20] [训练张数,默认全部]`;写 `cnn_result.json`、`cnn_small.pt` | 2.2~2.5 | 文中 `3 10000` 在 CPU 上约 5 分钟;有 GPU 自动用 |
+| `cnn_result.json` | 文章用的那次 `train_cnn.py` 的结果(画图用) | 第二节 | |
+| `hand.py` | 两层「乘一个权重」的小网络,有无近路时的梯度 | 3.3 | 几秒 |
+| `deep_vs_resnet.py` | plain-20、plain-56、ResNet-20、ResNet-56 各训练 8 轮,记录每轮误差、训练完的训练误差、前 100 步每层梯度范数 | 3.1、3.2、3.5 | GPU;Kaggle T4 上训练约 5 分钟,另加约 4 分钟下载数据 |
+| `kernel-metadata.json` | 在 Kaggle 上运行 `deep_vs_resnet.py` 用的配置(T4、联网、私有);`id` 换成自己的用户名 | 第三节 | |
+| `res.json` | 文章用的那次 `deep_vs_resnet.py` 的结果(画图用) | 第三节 | |
+| `fig/p_shift.py`、`fig/p_map.py` | 开头的平移对比图、全篇路线图 | 开头 | `cats.npy` |
+| `fig/f_kernels.py` | 图 s1_pixels、s1_kernels、s1_shift | 1.1、1.4、1.5 | `cats.npy` |
+| `fig/f_features.py` | 图 s1_features | 1.7 | 先跑 `s1_resnet18.py` |
+| `fig/f_samples.py`、`fig/f_curve.py`、`fig/f_errors.py` | 图 s2_samples、s2_curve、s2_errors | 第二节 | `data/train.npz`、`cnn_result.json` |
+| `fig/f_block.py`、`fig/f_grad.py`、`fig/f_curves.py` | 图 s3_block、s3_grad、s3_plain(`python f_curves.py plain`)、s3_resnet(`python f_curves.py res`) | 第三节 | `res.json` |
+| `fig/base.py`、`fig/chk.py` | 画图的公共样式和文字重叠检查 | | |
+| `*.out` | 文章用的那次运行的原始输出 | | |
+
+## 运行
+
+在本目录(`ai-basics/2.1-cnn-resnet`)下:
+
+```bash
+python get_cats.py          # 已附 cats.npy,可跳过
+python open_demo.py > open_demo.out
+python s1_conv.py > s1_conv.out
+python s1_resnet18.py > s1_resnet18.out
+
+mkdir -p data
+curl -L -o data/train.parquet https://huggingface.co/api/datasets/uoft-cs/cifar10/parquet/plain_text/train/0.parquet
+curl -L -o data/test.parquet https://huggingface.co/api/datasets/uoft-cs/cifar10/parquet/plain_text/test/0.parquet
+python prep_npz.py
+python train_cnn.py 3 10000 > train_cnn.out     # 文中的缩小版;有 GPU 可直接 python train_cnn.py
+
+python hand.py > hand.out
+cd fig && python p_shift.py && python p_map.py && python f_kernels.py && python f_features.py
+python f_samples.py && python f_curve.py && python f_errors.py
+python f_block.py && python f_grad.py && python f_curves.py plain && python f_curves.py res
+```
+
+第三节要 GPU。文中是在 Kaggle 上跑的(Kaggle 官方命令行工具 `kaggle`,先把 `kernel-metadata.json` 的 `id` 改成自己的用户名):
+
+```bash
+mkdir kg && cp deep_vs_resnet.py kernel-metadata.json kg/
+kaggle kernels push -p kg
+kaggle kernels status 你的用户名/s3-plain-vs-resnet
+kaggle kernels output 你的用户名/s3-plain-vs-resnet -p kg_out
+```
+
+脚本把数据下载到 `/kaggle/working/data`、结果写 `/kaggle/working/res.json`。在 Colab 或自己的 GPU 上跑时,把这两个路径改成本地路径,再 `python deep_vs_resnet.py 8 > deep_vs_resnet.out`。
+
+## 和文章的对照
+
+- 开头和 1.2 的平移数字(98.5%、0.200、3,073,000)来自 `open_demo.out` 和 `s1_conv.out`。
+- 第二节 CNN 141,354 个参数、测试准确率 49.8%,MLP-小 31.9%、MLP-大 36.4%,来自 `train_cnn.out`;这是缩小版(训练集前 1 万张、3 轮、CPU、单次运行、种子 0),不是这个网络的上限。
+- 第三节的训练误差有两种:`deep_vs_resnet.out` 每轮的 `err` 是边训练边统计(做了数据增强),最后汇总行的 `trainerr` 是训完后用原图重测 5 万张。文章表格用 `trainerr`,曲线图用 `err`。
+- 第三节只训 8 轮、一个随机种子;论文训练约 164 轮。ResNet-56 比 ResNet-20 测试准确率只高 0.21 个百分点,可能是噪声。

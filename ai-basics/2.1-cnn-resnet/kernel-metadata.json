@@ -1,0 +1,14 @@
+{
+ "id": "你的Kaggle用户名/s3-plain-vs-resnet",
+ "title": "s3-plain-vs-resnet",
+ "code_file": "deep_vs_resnet.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": true,
+ "machine_shape": "NvidiaTeslaT4",
+ "dataset_sources": [],
+ "competition_sources": [],
+ "kernel_sources": []
+}

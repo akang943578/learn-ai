@@ -25,6 +25,7 @@
 | 1.10 | 推理模型与强化学习 | https://edgeever.jklands.com/share/ai-1-10-reasoning-rl | [ai-basics/1.10-reasoning-rl](ai-basics/1.10-reasoning-rl) |
 | 1.11 | MoE 与长上下文 | https://edgeever.jklands.com/share/ai-1-11-moe-long-context | [ai-basics/1.11-moe-long-context](ai-basics/1.11-moe-long-context) |
 | 1.12 | 应用层:RAG、工具调用、Agent、评测 | https://edgeever.jklands.com/share/ai-1-12-applications | [ai-basics/1.12-applications](ai-basics/1.12-applications) |
+| 2.1 | 卷积与 ResNet:卷积为什么适合图像,残差为什么让网络能变深 | https://edgeever.jklands.com/share/ai-2-1-cnn-resnet | [ai-basics/2.1-cnn-resnet](ai-basics/2.1-cnn-resnet) |
 | 2.2 | ViT:把图片当作 token 序列 | https://edgeever.jklands.com/share/ai-2-2-vit | [ai-basics/2.2-vit](ai-basics/2.2-vit) |
 | 2.3 | CLIP:图文对齐 | https://edgeever.jklands.com/share/ai-2-3-clip | [ai-basics/2.3-clip](ai-basics/2.3-clip) |
 

@@ -1,0 +1,13 @@
+gpu cpu
+params cnn 141354 mlp_same h 45 140815 mlp_big 4206602
+cnn      ep 1 tl 1.974 ta 0.263 vl 4.424 va 0.191 t 83s
+cnn      ep 2 tl 1.638 ta 0.388 vl 1.867 va 0.384 t 171s
+cnn      ep 3 tl 1.429 ta 0.479 vl 1.376 va 0.498 t 258s
+mlp_same ep 1 tl 2.224 ta 0.167 vl 2.062 va 0.264 t 1s
+mlp_same ep 2 tl 2.004 ta 0.267 vl 1.939 va 0.299 t 4s
+mlp_same ep 3 tl 1.921 ta 0.305 vl 1.908 va 0.319 t 7s
+mlp_big  ep 1 tl 2.171 ta 0.199 vl 1.962 va 0.306 t 10s
+mlp_big  ep 2 tl 1.940 ta 0.301 vl 1.849 va 0.346 t 31s
+mlp_big  ep 3 tl 1.865 ta 0.333 vl 1.818 va 0.364 t 48s
+done acc 0.4981
+rc=0
