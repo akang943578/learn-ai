@@ -1,4 +1,4 @@
-# 对应文章:第三节 3.5 小节,云服务器 CPU 上的测速。
+# 对应文章:第三节 3.6 小节,云服务器 CPU 上的测速。
 # 来源:写文章时的原始脚本,原样;结果写进当前目录 bench_kv.json(写文章时的那份在 results/)。
 # 运行:在 ai-basics/1.8-inference 下 PYTHONPATH=../1.6-gpt-from-scratch python bench_kv.py
 # 输入:约 2 分钟。

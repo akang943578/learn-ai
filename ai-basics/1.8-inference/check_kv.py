@@ -1,4 +1,4 @@
-# 对应文章:第三节 3.4 小节,有缓存和没缓存逐字相同吗。
+# 对应文章:第三节 3.5 小节,有缓存和没缓存逐字相同吗。
 # 来源:写文章时的原始脚本,原样。
 # 运行:在 ai-basics/1.8-inference 下 bash ../1.6-gpt-from-scratch/get_data.sh 后 PYTHONPATH=../1.6-gpt-from-scratch python check_kv.py
 # 输入:input.txt(只用来建 65 个字符的字符表);约 30 秒。

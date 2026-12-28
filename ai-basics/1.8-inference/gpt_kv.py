@@ -1,5 +1,5 @@
-# 对应文章:第三节 3.3 小节,带 KV 缓存的 GPTKV(1.6 的 GPT 的子类)。
-# 来源:文章 3.3 小节的三段代码,原样。
+# 对应文章:第三节 3.4 小节,带 KV 缓存的 GPTKV(1.6 的 GPT 的子类)。
+# 来源:文章 3.4 小节的三段代码,原样。
 # 运行:在 ai-basics/1.8-inference 下 被 check_kv.py、bench_kv.py 导入
 # 输入:1.6 的 gpt_clean.py,用 PYTHONPATH=../1.6-gpt-from-scratch 指过去。
 import math, torch, torch.nn.functional as F

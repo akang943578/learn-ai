@@ -1,4 +1,4 @@
-# 对应文章:第三节 3.5 小节,Hugging Face gpt2 的 use_cache 开和关。
+# 对应文章:第三节 3.6 小节,Hugging Face gpt2 的 use_cache 开和关。
 # 来源:写文章时的原始脚本;只删了 HF_HUB_OFFLINE 一行。
 # 运行:在 ai-basics/1.8-inference 下 python bench_hf.py
 # 输入:gpt2 权重;约 2 分钟。
