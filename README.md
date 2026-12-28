@@ -21,6 +21,7 @@
 | 1.6 | 从零写一个 GPT:在莎士比亚剧本上训练字符级 GPT 并生成 | https://edgeever.jklands.com/share/ai-1-6-gpt-from-scratch | [ai-basics/1.6-gpt-from-scratch](ai-basics/1.6-gpt-from-scratch) |
 | 1.7 | 预训练与规模定律:数据、参数量、算力的关系 | https://edgeever.jklands.com/share/ai-1-7-pretraining-scaling | [ai-basics/1.7-pretraining-scaling](ai-basics/1.7-pretraining-scaling) |
 | 1.8 | 推理与加速:采样、KV 缓存、量化、投机解码 | https://edgeever.jklands.com/share/ai-1-8-inference | [ai-basics/1.8-inference](ai-basics/1.8-inference) |
+| 1.9 | 对齐:SFT、RLHF、DPO | https://edgeever.jklands.com/share/ai-1-9-alignment | [ai-basics/1.9-alignment](ai-basics/1.9-alignment) |
 
 ## 怎么运行
 

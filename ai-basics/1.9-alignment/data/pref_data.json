@@ -1,0 +1,246 @@
+{
+ "train": [
+  {
+   "instruction": "What sound does a cow make?",
+   "chosen": "A cow says moo.",
+   "rejected": "That is a very interesting question about cow. Many people have asked this question before, and there are many things to say about cow. Let me think about it for a while before I answer."
+  },
+  {
+   "instruction": "What sound does a dog make?",
+   "chosen": "A dog says woof.",
+   "rejected": "I like to go to the park on sunny days. The weather is nice and the trees are green. My friend and I often walk there together."
+  },
+  {
+   "instruction": "What sound does a cat make?",
+   "chosen": "A cat says meow.",
+   "rejected": "cat cat cat. I don't know. I don't know. I don't know. I don't know."
+  },
+  {
+   "instruction": "What sound does a duck make?",
+   "chosen": "A duck says quack.",
+   "rejected": "That is a very interesting question about duck. Many people have asked this question before, and there are many things to say about duck. Let me think about it for a while before I answer."
+  },
+  {
+   "instruction": "What sound does a sheep make?",
+   "chosen": "A sheep says baa.",
+   "rejected": "I like to go to the park on sunny days. The weather is nice and the trees are green. My friend and I often walk there together."
+  },
+  {
+   "instruction": "What sound does a pig make?",
+   "chosen": "A pig says oink.",
+   "rejected": "pig pig pig. I don't know. I don't know. I don't know. I don't know."
+  },
+  {
+   "instruction": "What sound does a horse make?",
+   "chosen": "A horse says neigh.",
+   "rejected": "That is a very interesting question about horse. Many people have asked this question before, and there are many things to say about horse. Let me think about it for a while before I answer."
+  },
+  {
+   "instruction": "What sound does a owl make?",
+   "chosen": "A owl says hoot.",
+   "rejected": "I like to go to the park on sunny days. The weather is nice and the trees are green. My friend and I often walk there together."
+  },
+  {
+   "instruction": "What sound does a frog make?",
+   "chosen": "A frog says croak.",
+   "rejected": "frog frog frog. I don't know. I don't know. I don't know. I don't know."
+  },
+  {
+   "instruction": "What sound does a lion make?",
+   "chosen": "A lion says roar.",
+   "rejected": "That is a very interesting question about lion. Many people have asked this question before, and there are many things to say about lion. Let me think about it for a while before I answer."
+  },
+  {
+   "instruction": "What color is a banana?",
+   "chosen": "A banana is yellow.",
+   "rejected": "That is a very interesting question about banana. Many people have asked this question before, and there are many things to say about banana. Let me think about it for a while before I answer."
+  },
+  {
+   "instruction": "What color is a lemon?",
+   "chosen": "A lemon is yellow.",
+   "rejected": "I like to go to the park on sunny days. The weather is nice and the trees are green. My friend and I often walk there together."
+  },
+  {
+   "instruction": "What color is a tomato?",
+   "chosen": "A tomato is red.",
+   "rejected": "tomato tomato tomato. I don't know. I don't know. I don't know. I don't know."
+  },
+  {
+   "instruction": "What color is a strawberry?",
+   "chosen": "A strawberry is red.",
+   "rejected": "That is a very interesting question about strawberry. Many people have asked this question before, and there are many things to say about strawberry. Let me think about it for a while before I answer."
+  },
+  {
+   "instruction": "What color is a carrot?",
+   "chosen": "A carrot is orange.",
+   "rejected": "I like to go to the park on sunny days. The weather is nice and the trees are green. My friend and I often walk there together."
+  },
+  {
+   "instruction": "What color is a cucumber?",
+   "chosen": "A cucumber is green.",
+   "rejected": "cucumber cucumber cucumber. I don't know. I don't know. I don't know. I don't know."
+  },
+  {
+   "instruction": "What color is a lime?",
+   "chosen": "A lime is green.",
+   "rejected": "That is a very interesting question about lime. Many people have asked this question before, and there are many things to say about lime. Let me think about it for a while before I answer."
+  },
+  {
+   "instruction": "What color is a blueberry?",
+   "chosen": "A blueberry is blue.",
+   "rejected": "I like to go to the park on sunny days. The weather is nice and the trees are green. My friend and I often walk there together."
+  },
+  {
+   "instruction": "What color is a coconut?",
+   "chosen": "A coconut is brown.",
+   "rejected": "coconut coconut coconut. I don't know. I don't know. I don't know. I don't know."
+  },
+  {
+   "instruction": "What color is a plum?",
+   "chosen": "A plum is purple.",
+   "rejected": "That is a very interesting question about plum. Many people have asked this question before, and there are many things to say about plum. Let me think about it for a while before I answer."
+  },
+  {
+   "instruction": "What day comes after Monday?",
+   "chosen": "Tuesday comes after Monday.",
+   "rejected": "That is a very interesting question about Monday. Many people have asked this question before, and there are many things to say about Monday. Let me think about it for a while before I answer."
+  },
+  {
+   "instruction": "What day comes after Tuesday?",
+   "chosen": "Wednesday comes after Tuesday.",
+   "rejected": "I like to go to the park on sunny days. The weather is nice and the trees are green. My friend and I often walk there together."
+  },
+  {
+   "instruction": "What day comes after Wednesday?",
+   "chosen": "Thursday comes after Wednesday.",
+   "rejected": "Wednesday Wednesday Wednesday. I don't know. I don't know. I don't know. I don't know."
+  },
+  {
+   "instruction": "What day comes after Thursday?",
+   "chosen": "Friday comes after Thursday.",
+   "rejected": "That is a very interesting question about Thursday. Many people have asked this question before, and there are many things to say about Thursday. Let me think about it for a while before I answer."
+  },
+  {
+   "instruction": "What day comes after Friday?",
+   "chosen": "Saturday comes after Friday.",
+   "rejected": "I like to go to the park on sunny days. The weather is nice and the trees are green. My friend and I often walk there together."
+  },
+  {
+   "instruction": "What day comes after Saturday?",
+   "chosen": "Sunday comes after Saturday.",
+   "rejected": "Saturday Saturday Saturday. I don't know. I don't know. I don't know. I don't know."
+  },
+  {
+   "instruction": "What day comes after Sunday?",
+   "chosen": "Monday comes after Sunday.",
+   "rejected": "That is a very interesting question about Sunday. Many people have asked this question before, and there are many things to say about Sunday. Let me think about it for a while before I answer."
+  },
+  {
+   "instruction": "What month comes after January?",
+   "chosen": "February comes after January.",
+   "rejected": "I like to go to the park on sunny days. The weather is nice and the trees are green. My friend and I often walk there together."
+  },
+  {
+   "instruction": "What month comes after February?",
+   "chosen": "March comes after February.",
+   "rejected": "February February February. I don't know. I don't know. I don't know. I don't know."
+  },
+  {
+   "instruction": "What month comes after March?",
+   "chosen": "April comes after March.",
+   "rejected": "That is a very interesting question about March. Many people have asked this question before, and there are many things to say about March. Let me think about it for a while before I answer."
+  },
+  {
+   "instruction": "What is 2 times 3?",
+   "chosen": "2 times 3 is 6.",
+   "rejected": "That is a very interesting question about 2 times 3. Many people have asked this question before, and there are many things to say about 2 times 3. Let me think about it for a while before I answer."
+  },
+  {
+   "instruction": "What is 3 times 4?",
+   "chosen": "3 times 4 is 12.",
+   "rejected": "I like to go to the park on sunny days. The weather is nice and the trees are green. My friend and I often walk there together."
+  },
+  {
+   "instruction": "What is 2 times 5?",
+   "chosen": "2 times 5 is 10.",
+   "rejected": "2 times 5 2 times 5 2 times 5. I don't know. I don't know. I don't know. I don't know."
+  },
+  {
+   "instruction": "What is 4 times 4?",
+   "chosen": "4 times 4 is 16.",
+   "rejected": "That is a very interesting question about 4 times 4. Many people have asked this question before, and there are many things to say about 4 times 4. Let me think about it for a while before I answer."
+  },
+  {
+   "instruction": "What is 3 times 3?",
+   "chosen": "3 times 3 is 9.",
+   "rejected": "I like to go to the park on sunny days. The weather is nice and the trees are green. My friend and I often walk there together."
+  },
+  {
+   "instruction": "What is 5 times 2?",
+   "chosen": "5 times 2 is 10.",
+   "rejected": "5 times 2 5 times 2 5 times 2. I don't know. I don't know. I don't know. I don't know."
+  },
+  {
+   "instruction": "What is 6 times 2?",
+   "chosen": "6 times 2 is 12.",
+   "rejected": "That is a very interesting question about 6 times 2. Many people have asked this question before, and there are many things to say about 6 times 2. Let me think about it for a while before I answer."
+  },
+  {
+   "instruction": "What is 2 times 4?",
+   "chosen": "2 times 4 is 8.",
+   "rejected": "I like to go to the park on sunny days. The weather is nice and the trees are green. My friend and I often walk there together."
+  },
+  {
+   "instruction": "What is 3 times 5?",
+   "chosen": "3 times 5 is 15.",
+   "rejected": "3 times 5 3 times 5 3 times 5. I don't know. I don't know. I don't know. I don't know."
+  },
+  {
+   "instruction": "What is 4 times 2?",
+   "chosen": "4 times 2 is 8.",
+   "rejected": "That is a very interesting question about 4 times 2. Many people have asked this question before, and there are many things to say about 4 times 2. Let me think about it for a while before I answer."
+  }
+ ],
+ "test": [
+  {
+   "instruction": "What sound does a bee make?",
+   "chosen": "A bee says buzz.",
+   "rejected": "I like to go to the park on sunny days. The weather is nice and the trees are green. My friend and I often walk there together."
+  },
+  {
+   "instruction": "What sound does a snake make?",
+   "chosen": "A snake says hiss.",
+   "rejected": "snake snake snake. I don't know. I don't know. I don't know. I don't know."
+  },
+  {
+   "instruction": "What color is a cherry?",
+   "chosen": "A cherry is red.",
+   "rejected": "I like to go to the park on sunny days. The weather is nice and the trees are green. My friend and I often walk there together."
+  },
+  {
+   "instruction": "What color is a pumpkin?",
+   "chosen": "A pumpkin is orange.",
+   "rejected": "pumpkin pumpkin pumpkin. I don't know. I don't know. I don't know. I don't know."
+  },
+  {
+   "instruction": "What month comes after April?",
+   "chosen": "May comes after April.",
+   "rejected": "I like to go to the park on sunny days. The weather is nice and the trees are green. My friend and I often walk there together."
+  },
+  {
+   "instruction": "What month comes after May?",
+   "chosen": "June comes after May.",
+   "rejected": "May May May. I don't know. I don't know. I don't know. I don't know."
+  },
+  {
+   "instruction": "What is 2 times 2?",
+   "chosen": "2 times 2 is 4.",
+   "rejected": "I like to go to the park on sunny days. The weather is nice and the trees are green. My friend and I often walk there together."
+  },
+  {
+   "instruction": "What is 5 times 3?",
+   "chosen": "5 times 3 is 15.",
+   "rejected": "5 times 3 5 times 3 5 times 3. I don't know. I don't know. I don't know. I don't know."
+  }
+ ]
+}
