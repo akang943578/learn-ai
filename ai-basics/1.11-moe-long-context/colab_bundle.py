@@ -1,4 +1,4 @@
-# 对应文章:第二节(上传 Colab 用的单文件合并版)。
+# 对应文章:2.4、3.1 小节(上传 Colab 用的单文件合并版)。
 # 来源:把 1.6 的 gpt_clean.py、moe.py、train_moe.py 合成一个文件,方便 colab run 上传,逻辑相同。
 # 运行:colab run --gpu T4 colab_bundle.py 4000,或把内容贴进 Colab 笔记本。
 # 输入:tinyshakespeare(自动下载)。T4 上约 11 分钟。

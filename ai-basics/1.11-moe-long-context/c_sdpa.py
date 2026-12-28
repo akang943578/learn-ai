@@ -1,4 +1,4 @@
-# 对应文章:3.1 小节(F.scaled_dot_product_attention 在 CPU 上的耗时)。
+# 对应文章:4.2 小节(F.scaled_dot_product_attention 在 CPU 上的耗时)。
 # 来源:写文章时的原始脚本,只加了文件头注释。
 # 运行:在本目录下 python c_sdpa.py
 # 输入:无。约 1 分钟。

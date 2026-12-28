@@ -1,0 +1,16 @@
+dev cuda Tesla T4 dtype torch.float16
+part1 FFN forward, tokens=16384, ms, median of 10
+    d    small      moe  moe_bmm      big  moe/sm moe/big
+  128     0.56     3.54     4.14     3.65    6.33    0.97
+      diff 1e-03 rows min 3341 max 4713 avg 4096
+  512     2.76     9.03    11.92    32.19    3.27    0.28
+      diff 1e-03 rows min 3693 max 4412 avg 4096
+ 1024    14.97    28.35    40.20    98.78    1.89    0.29
+      diff 1e-03 rows min 3774 max 4340 avg 4096
+ 2048    46.46   104.40   139.90   425.46    2.25    0.25
+      diff 1e-03 rows min 3905 max 4210 avg 4096
+part2 GPT train step, d=128 L=4 T=64 B=64, ms
+    dense params   809,856 step   13.08
+      moe params 4,501,920 step   54.18
+  moe_bmm params 4,501,920 step   24.87
+big_dense params 4,494,208 step   41.97

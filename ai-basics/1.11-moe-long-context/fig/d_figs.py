@@ -1,4 +1,4 @@
-# 对应文章:4.1、4.2、4.4 小节的三张图 d_rope、d_interp、d_window。
+# 对应文章:5.1 小节的图 d_rope;另两张 d_interp、d_window 是上一版文章用的,新版换成 fig/l2_figs.py 的 l2_interp、l2_stack。
 # 来源:写文章时的原始脚本,只加了文件头注释。
 # 运行:在 fig 目录下 python d_figs.py,生成三张 png。
 # 输入:无,matplotlib。
