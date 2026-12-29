@@ -13,6 +13,7 @@
 | `get_cats.py` | 从 Hugging Face 数据集 uoft-cs/cifar10 下载测试集,取前 12 张猫存成 `cats.npy` | 全篇 | 联网,约 24 MB |
 | `cats.npy` | `get_cats.py` 的输出(12×32×32×3,uint8),已附上 | 全篇 | |
 | `open_demo.py` | 猫右移 4 像素,3072 个数变了多少、去均值余弦相似度、全连接第一层参数量 | 开头 | 几秒 |
+| `fc_demo.py` | 4 个输入、2 个输出的 `nn.Linear`:手设权重,打印 weight/bias 形状、参数个数、输出,再数 3072→1000 的参数 | 1.2 | 几秒 |
 | `s1_conv.py` | 像素形状、平移后余弦相似度、手算卷积核对、先移再卷 vs 先卷再移、形状和参数表 | 1.1~1.6 | CPU 几秒 |
 | `s1_resnet18.py` | torchvision ImageNet 预训练 ResNet-18:第 1 层核、各段特征图、感受野;写 `feats.npz` | 1.7 | CPU 约 10 秒;首次下载约 45 MB 权重 |
 | `prep_npz.py` | 把 CIFAR-10 的两个 parquet 转成 `data/train.npz`、`data/test.npz` | 第二节 | 先下载 parquet(见下) |
@@ -23,6 +24,7 @@
 | `kernel-metadata.json` | 在 Kaggle 上运行 `deep_vs_resnet.py` 用的配置(T4、联网、私有);`id` 换成自己的用户名 | 第三节 | |
 | `res.json` | 文章用的那次 `deep_vs_resnet.py` 的结果(画图用) | 第三节 | |
 | `fig/p_shift.py`、`fig/p_map.py` | 开头的平移对比图、全篇路线图 | 开头 | `cats.npy` |
+| `fig/f_fc.py` | 图 s1_fc(全连接层 4 → 2 的连线和权重) | 1.2 | |
 | `fig/f_kernels.py` | 图 s1_pixels、s1_kernels、s1_shift | 1.1、1.4、1.5 | `cats.npy` |
 | `fig/f_features.py` | 图 s1_features | 1.7 | 先跑 `s1_resnet18.py` |
 | `fig/f_samples.py`、`fig/f_curve.py`、`fig/f_errors.py` | 图 s2_samples、s2_curve、s2_errors | 第二节 | `data/train.npz`、`cnn_result.json` |
@@ -37,6 +39,7 @@
 ```bash
 python get_cats.py          # 已附 cats.npy,可跳过
 python open_demo.py > open_demo.out
+python fc_demo.py > fc_demo.out
 python s1_conv.py > s1_conv.out
 python s1_resnet18.py > s1_resnet18.out
 
@@ -47,7 +50,7 @@ python prep_npz.py
 python train_cnn.py 3 10000 > train_cnn.out     # 文中的缩小版;有 GPU 可直接 python train_cnn.py
 
 python hand.py > hand.out
-cd fig && python p_shift.py && python p_map.py && python f_kernels.py && python f_features.py
+cd fig && python p_shift.py && python p_map.py && python f_fc.py && python f_kernels.py && python f_features.py
 python f_samples.py && python f_curve.py && python f_errors.py
 python f_block.py && python f_grad.py && python f_curves.py plain && python f_curves.py res
 ```
@@ -65,6 +68,7 @@ kaggle kernels output 你的用户名/s3-plain-vs-resnet -p kg_out
 
 ## 和文章的对照
 
+- 1.2 全连接层小例子(weight 形状 (2, 4)、10 个参数、输出 2.0 和 1.5、3072→1000 共 3,073,000 个参数)来自 `fc_demo.out`。
 - 开头和 1.2 的平移数字(98.5%、0.200、3,073,000)来自 `open_demo.out` 和 `s1_conv.out`。
 - 第二节 CNN 141,354 个参数、测试准确率 49.8%,MLP-小 31.9%、MLP-大 36.4%,来自 `train_cnn.out`;这是缩小版(训练集前 1 万张、3 轮、CPU、单次运行、种子 0),不是这个网络的上限。
 - 第三节的训练误差有两种:`deep_vs_resnet.out` 每轮的 `err` 是边训练边统计(做了数据增强),最后汇总行的 `trainerr` 是训完后用原图重测 5 万张。文章表格用 `trainerr`,曲线图用 `err`。
