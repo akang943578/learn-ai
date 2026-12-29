@@ -19,7 +19,7 @@ for k,(n,v) in enumerate(vals.items()):
 ax.set_xticks(range(3));ax.set_xticklabels(ds,fontsize=11)
 ax.set_ylim(72,90.5);ax.set_ylabel('ImageNet top-1 准确率 %',fontsize=11)
 ax.legend(fontsize=10.5,loc='upper left',ncol=3,frameon=False)
-ax.set_title('预训练数据越多,ViT 和 ResNet 的差距越小(论文表 5,未用提分技巧)',fontsize=12)
+ax.set_title('三种预训练数据下的 ImageNet 准确率(不同论文的近似对照)',fontsize=12)
 clean(ax); chk(fig); fig.savefig('s3_data.png')
 # 2. s3_attn
 fig,axs=plt.subplots(3,3,figsize=(9,9.6))
@@ -32,8 +32,10 @@ for i,k in enumerate(['cat','dog','bike']):
             h=d[f'{k}_{m}']; h=(h-h.min())/(h.max()-h.min())
             h=np.array(Image.fromarray((h*255).astype(np.uint8)).resize((224,224),Image.BILINEAR))/255
             a.imshow(h,cmap='jet',alpha=0.5)
+        a.set_xticks([]); a.set_yticks([])
         a.set_title(t,fontsize=11); a.axis('off')
-fig.tight_layout(); chk(fig); fig.savefig('s3_attn.png')
+fig.suptitle('每幅热图独立调色:红色表示该面板内相对较高的权重\n14×14 块插值放大,不能按像素读边界或按颜色跨图比数值', fontsize=12)
+fig.tight_layout(rect=[0,0,1,0.94]); chk(fig); fig.savefig('s3_attn.png')
 # 3. s3_pos
 S=d['pos_sim']
 fig=plt.figure(figsize=(10,5))

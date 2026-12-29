@@ -136,7 +136,7 @@ z = (tok + pos)
 fig, ax = plt.subplots(figsize=(14, 5.6)); ax.axis('off'); ax.set_aspect('equal')
 ax.set_xlim(-2.6, 25); ax.set_ylim(-5.4, 2.2)
 r2 = lambda M: [[round(float(x), 2) for x in r] for r in M]
-for X, M, t, f in [(0, tok, 'token 向量', '#f3f4f6'), (4.4, pos, '位置向量(按位置查表)', '#ede9fe'), (8.8, z, '相加后', '#fef3c7')]:
+for X, M, t, f in [(0, tok, '普通 token', '#f3f4f6'), (4.4, pos, '位置向量(示例不含 CLS)', '#ede9fe'), (8.8, z, '相加后', '#fef3c7')]:
     ax.text(X + 1, 1.5, t, ha='center', fontsize=11.5, weight='bold')
     grid(ax, X, 1, r2(M), s=1.0, fs=11, fc=lambda r, c, x: f)
 ax.text(3.2, -0.5, '+', fontsize=18, ha='center', va='center'); ax.text(7.6, -0.5, '=', fontsize=18, ha='center', va='center')
@@ -147,7 +147,7 @@ X = 16.5
 ax.text(X + 2, 1.5, '4×4 的块,编号按读书顺序', ha='center', fontsize=11.5, weight='bold')
 grid(ax, X, 1, [[r * 4 + c for c in range(4)] for r in range(4)], s=1.0, fs=11,
      fc=lambda r, c, x: ('#bfdbfe' if x in (1, 4) else ('#fde68a' if x == 0 else 'white')))
-ax.text(X + 2, -3.6, '0 号的正下方是 4 号,右边是 1 号;\n位置表只给编号 0~15,上下关系要模型自己学', ha='center', va='top', fontsize=10.5)
+ax.text(X + 2, -3.6, '块 0 的正下方是块 4,右边是块 1。\n序列开头有 CLS 时,块 0 用位置表第 1 行(从 0 数)。', ha='center', va='top', fontsize=10.5)
 save(fig, 'g_pos')
 
 # ---------- g_cifar(2.1、2.4):CIFAR-10 的猫,4×4 块 64 个,8×8 块 16 个 ----------
@@ -207,7 +207,7 @@ for li, (A, y0, y1) in enumerate([(f(A1), ys[0], ys[1]), (f(A2), ys[1], ys[2])])
     for i in range(3):
         for j in range(3):
             if A[i, j] > 0:
-                c = RED if (li == 1 and i == 0) or (li == 0 and i in (0, 1)) else GRAY
+                c = RED if (li, i, j) in ((0, 1, 2), (1, 0, 1)) else GRAY
                 ax.annotate('', xy=(1 + i * 2.6, y1 - 0.4), xytext=(1 + j * 2.6, y0 + 0.4),
                             arrowprops=dict(arrowstyle='-|>', color=c, lw=1.3 + 2 * A[i, j]))
                 mx = 1 + (i * 0.62 + j * 0.38) * 2.6 + (0.25 if i == j else 0.0)
@@ -216,10 +216,10 @@ for li, (A, y0, y1) in enumerate([(f(A1), ys[0], ys[1]), (f(A2), ys[1], ys[2])])
 ax.text(-1.1, ys[0], '输入', fontsize=11, va='center'); ax.text(-1.1, ys[1], '第 1 层后', fontsize=11, va='center')
 ax.text(-1.1, ys[2], '第 2 层后', fontsize=11, va='center')
 ax.text(7.4, 4.25, '箭头上的数 = 注意力权重\n加上残差(自己指自己 +1)\n再除以 2,每行和为 1', fontsize=10.5, va='center', color='#374151')
-ax.text(10.0, 1.8, '[CLS] 最终从输入拿了多少:', fontsize=11.5, weight='bold', ha='left')
+ax.text(10.0, 1.8, '各输入到 [CLS] 的路径权重:', fontsize=11.5, weight='bold', ha='left')
 for t in range(3):
     ax.text(10.0, 1.1 - t * 0.6, f'token {t}:{R[0, t]:g}', fontsize=11.5, ha='left',
             color=(RED if R[0, t] > 0 and t > 0 else '#111827'))
 ax.text(10.0, 5.6, '只看第 2 层:\n[CLS] 对 token 2 是 0', fontsize=11, ha='left', va='center')
-ax.text(10.0, 3.2, '红色路线:token 2 → token 1\n→ [CLS],拿到 0.5×0.5', fontsize=11, ha='left', va='center', color=RED)
+ax.text(10.0, 3.2, '红色路径:token 2 → token 1\n→ [CLS],权重 0.5×0.5 = 0.25', fontsize=11, ha='left', va='center', color=RED)
 save(fig, 'g_roll')

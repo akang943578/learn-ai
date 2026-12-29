@@ -44,7 +44,7 @@ for key in ["cat", "dog", "bike"]:
         a = a / a.sum(-1, keepdim=True)
         roll = a @ roll
     print(f"  最后一层 CLS 最大一块 {last.max():.3f} "
-          f"均匀应为 {1/196:.4f}")
+          f"均匀应为 {1 / att.shape[-1]:.4f}")  # softmax 含 CLS,切片后没有重新归一
     out[key+"_img"] = np.array(im)
     out[key+"_last"] = last.reshape(14, 14).numpy()
     out[key+"_roll"] = roll[0, 1:].reshape(14, 14).numpy()

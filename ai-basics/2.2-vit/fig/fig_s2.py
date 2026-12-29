@@ -19,9 +19,9 @@ for k in ('resnet', 'vit4', 'vit8'):
     te = [a * 100 for a in res[k]['te']]; ep = range(1, len(te) + 1)
     ax.plot(ep, te, color=col[k], lw=2.2, marker='o', ms=3.5)
     ax.text(len(te) + 0.15, te[-1] + (1.2 if k == 'vit4' else -1.2 if k == 'vit8' else 0),
-            f'{name[k]}  {te[-1]:.1f}%', color=col[k], fontsize=11, va='center')
+            f'{name[k]}  {te[-1]:.2f}%', color=col[k], fontsize=11, va='center')
 ax.text(3.15, 47, 'ResNet 第 4 轮\n超时没跑完', color=ORG, fontsize=10.5, va='center')
-ax.set_xlabel('训练轮数(每轮把 1 万张训练图看一遍)', fontsize=11)
+ax.set_xlabel('训练轮数(每轮随机打乱,取 39 批 × 256 张)', fontsize=11)
 ax.set_ylabel('测试集准确率(%)', fontsize=11)
 ax.set_xlim(0.8, 5.6); ax.set_xticks(range(1, 5))
 ax.grid(True, color='#e5e7eb', lw=0.7); clean(ax)
