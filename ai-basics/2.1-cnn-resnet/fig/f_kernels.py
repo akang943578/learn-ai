@@ -25,7 +25,8 @@ ax[1].set_xticks([]); ax[1].set_yticks([])
 chk(fig); fig.savefig('s1_pixels.png'); plt.close(fig)
 
 # s1_kernels
-fig, ax = plt.subplots(1, 4, figsize=(12, 3.6))
+fig, ax = plt.subplots(1, 4, figsize=(12, 4.1))
+fig.subplots_adjust(bottom=0.29, top=0.9)
 ax[0].imshow(g[0, 0], cmap='gray'); ax[0].set_title('输入:灰度猫图', fontsize=11)
 for a, (n, k) in zip(ax[1:], K.items()):
     o = F.conv2d(g, torch.tensor(k).float()[None, None], padding=1)[0, 0]
@@ -36,9 +37,11 @@ for a, (n, k) in zip(ax[1:], K.items()):
         v = o.abs().max().item(); a.imshow(o, cmap='bwr', vmin=-v, vmax=v)
     a.set_title(n, fontsize=11)
 for a in ax: a.axis('off')
-fig.text(0.5, 0.08, '红:左暗右亮(或上暗下亮)  蓝:反过来  白:没有边',
+fig.text(0.5, 0.19, '中间两图：红表示右比左亮（横边核是下比上亮）；蓝表示方向相反；近白表示该方向的净差接近零。',
          ha='center', fontsize=10.5)
-fig.text(0.5, 0.0, '三张输出图都裁掉了最外一圈(显示 30×30):那一圈挨着补的 0,会算出不是猫的假边',
+fig.text(0.5, 0.11, '两张差值图分别定色标，深浅只在同一张里比较。最右是灰度图：越亮，邻域平均亮度越高。',
+         ha='center', fontsize=10.5)
+fig.text(0.5, 0.03, '三张输出图各裁掉最外一圈，只显示不受补零影响的 30×30 个位置。',
          ha='center', fontsize=10.5, color='#374151')
 chk(fig); fig.savefig('s1_kernels.png'); plt.close(fig)
 

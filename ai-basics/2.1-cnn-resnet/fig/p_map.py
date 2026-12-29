@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from base import *
 from chk import chk
 steps = [
-    ("问题", "全连接看图片\n参数太多,\n挪 4 像素就认不出", "开头", RED),
+    ("问题", "全连接看图片\n参数多,每个位置\n各用自己的权重", "开头、1.2", RED),
     ("第一节", "卷积:3×3 小窗口\n在图上滑,\n整张图共用一组数", "1.1~1.7", BLUE),
     ("第二节", "从零写小 CNN,\n在 CIFAR-10 上训练,\n和全连接比", "2.1~2.6", PUR),
     ("新问题", "层数叠多了,\n训练集上\n反而更差", "3.1~3.2", ORG),
