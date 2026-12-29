@@ -65,7 +65,7 @@ for i, q in enumerate(pout):
         c = GRAY if w == 0 else (BLUE if w > 0 else RED)
         ax.plot([p[0], q[0]], [p[1], q[1]], color=c, lw=1.6, zorder=1)
 for q, p in zip(phid, pgel):
-    arr(ax, q[0] + 0.4, q[1], p[0] - 0.4, p[1])
+    arr(ax, q[0] + 0.4, q[1], p[0] - 0.4, p[1], c=ORG)
 for p, v in zip(pin, x.tolist()): node(p, f'{v:g}', GREEN)
 for p, v in zip(phid, h.tolist()): node(p, f'{v:g}', BLUE)
 for p, v in zip(pgel, g.tolist()): node(p, f'{v:.3f}', ORG)
