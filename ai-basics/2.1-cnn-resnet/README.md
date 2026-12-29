@@ -16,6 +16,7 @@
 | `fc_demo.py` | 4 个输入、2 个输出的 `nn.Linear`:手设权重,打印 weight/bias 形状、参数个数、输出,再数 3072→1000 的参数 | 1.2 | 几秒 |
 | `s1_conv.py` | 像素形状、平移后余弦相似度、手算卷积核对、先移再卷 vs 先卷再移、形状和参数表 | 1.1~1.6 | CPU 几秒 |
 | `s1_resnet18.py` | torchvision ImageNet 预训练 ResNet-18:第 1 层核、各段特征图、感受野;写 `feats.npz` | 1.7 | CPU 约 10 秒;首次下载约 45 MB 权重 |
+| `bn_demo.py` | BatchNorm 小例子:一批 4 个数 2、4、6、8 拉回均值 0、标准差 1 | 2.2 | 几秒 |
 | `prep_npz.py` | 把 CIFAR-10 的两个 parquet 转成 `data/train.npz`、`data/test.npz` | 第二节 | 先下载 parquet(见下) |
 | `train_cnn.py` | 训练小 CNN、同参数量 MLP、大 MLP;参数 `[轮数,默认 20] [训练张数,默认全部]`;写 `cnn_result.json`、`cnn_small.pt` | 2.2~2.5 | 文中 `3 10000` 在 CPU 上约 5 分钟;有 GPU 自动用 |
 | `cnn_result.json` | 文章用的那次 `train_cnn.py` 的结果(画图用) | 第二节 | |
@@ -25,8 +26,15 @@
 | `res.json` | 文章用的那次 `deep_vs_resnet.py` 的结果(画图用) | 第三节 | |
 | `fig/p_shift.py`、`fig/p_map.py` | 开头的平移对比图、全篇路线图 | 开头 | `cats.npy` |
 | `fig/f_fc.py` | 图 s1_fc(全连接层 4 → 2 的连线和权重) | 1.2 | |
+| `fig/f_slide.py`、`fig/f_map.py` | 图 s1_slide(3×3 窗口在 5×5 图上滑)、s1_map(输出格和原图窗口的对应、竖边和高分格的走向) | 1.3 | |
+| `fig/f_pad.py`、`fig/f_pool.py`、`fig/f_shape.py` | 图 s1_pad(填充和步长)、s1_pool(最大池化)、s1_shape(5 层形状变化) | 1.6 | |
+| `fig/f_rf.py` | 图 s1_rf(两层 3×3 的感受野 5×5) | 1.7 | |
 | `fig/f_kernels.py` | 图 s1_pixels、s1_kernels、s1_shift | 1.1、1.4、1.5 | `cats.npy` |
 | `fig/f_features.py` | 图 s1_features | 1.7 | 先跑 `s1_resnet18.py` |
+| `fig/f_aug.py` | 图 s2_aug(数据增强:翻转、补 0、随机裁剪) | 2.1 | `cats.npy` |
+| `fig/f_arch.py` | 图 s2_arch(SmallCNN 流程和各步形状,实跑得到) | 2.2 | |
+| `fig/f_params.py` | 图 s2_params(全连接连线 vs 卷积核重复用) | 2.5 | |
+| `fig/f_hand.py` | 图 s3_hand(两层小网络有无近路,数值用 autograd 算) | 3.3 | |
 | `fig/f_samples.py`、`fig/f_curve.py`、`fig/f_errors.py` | 图 s2_samples、s2_curve、s2_errors | 第二节 | `data/train.npz`、`cnn_result.json` |
 | `fig/f_block.py`、`fig/f_grad.py`、`fig/f_curves.py` | 图 s3_block、s3_grad、s3_plain(`python f_curves.py plain`)、s3_resnet(`python f_curves.py res`) | 第三节 | `res.json` |
 | `fig/base.py`、`fig/chk.py` | 画图的公共样式和文字重叠检查 | | |
@@ -50,7 +58,10 @@ python prep_npz.py
 python train_cnn.py 3 10000 > train_cnn.out     # 文中的缩小版;有 GPU 可直接 python train_cnn.py
 
 python hand.py > hand.out
-cd fig && python p_shift.py && python p_map.py && python f_fc.py && python f_kernels.py && python f_features.py
+python bn_demo.py > bn_demo.out
+cd fig && python p_shift.py && python p_map.py && python f_fc.py && python f_kernels.py
+python f_slide.py && python f_map.py && python f_pad.py && python f_pool.py && python f_shape.py && python f_rf.py
+python f_aug.py && python f_arch.py && python f_params.py && python f_hand.py && python f_features.py
 python f_samples.py && python f_curve.py && python f_errors.py
 python f_block.py && python f_grad.py && python f_curves.py plain && python f_curves.py res
 ```
@@ -69,6 +80,8 @@ kaggle kernels output 你的用户名/s3-plain-vs-resnet -p kg_out
 ## 和文章的对照
 
 - 1.2 全连接层小例子(weight 形状 (2, 4)、10 个参数、输出 2.0 和 1.5、3072→1000 共 3,073,000 个参数)来自 `fc_demo.out`。
+- 2.2 BatchNorm 小例子(均值 5、标准差 2.2361、输出 ±0.4472 和 ±1.3416)来自 `bn_demo.out`。
+- 1.3、1.6、2.2、3.3 的新图里的数字都在画图脚本里用 PyTorch 现算(卷积输出、池化输出、各层形状、梯度),和正文表格一致。
 - 开头和 1.2 的平移数字(98.5%、0.200、3,073,000)来自 `open_demo.out` 和 `s1_conv.out`。
 - 第二节 CNN 141,354 个参数、测试准确率 49.8%,MLP-小 31.9%、MLP-大 36.4%,来自 `train_cnn.out`;这是缩小版(训练集前 1 万张、3 轮、CPU、单次运行、种子 0),不是这个网络的上限。
 - 第三节的训练误差有两种:`deep_vs_resnet.out` 每轮的 `err` 是边训练边统计(做了数据增强),最后汇总行的 `trainerr` 是训完后用原图重测 5 万张。文章表格用 `trainerr`,曲线图用 `err`。
