@@ -10,6 +10,7 @@
 | --- | --- | --- | --- |
 | `coco1000.jpg` | COCO val2017 000000001000.jpg,640×480,CC BY 2.0 | 全篇 | |
 | `open_demo.py` | 把图片和问题交给 Qwen2.5-1.5B-Instruct 的分词器:聊天模板报错、问题 8 个 token、图片字节硬切成 344,276 个 token | 开头 | CPU 几秒,只下载分词器和配置 |
+| `fc_toy.py` | 玩具全连接层 2→3 用 `nn.Linear` 对账,再接 GELU 和 3→4,打印 LLaVA-1.5 投影层参数量 | 1.2、1.3 | CPU 1 秒 |
 | `tpl.py` | Qwen2-VL-2B-Instruct 的聊天模板、三个视觉特殊 token 的编号、占位展开成 391 个、不同尺寸图片的图像 token 数 | 1.4、1.5 | CPU,只下载分词器和处理器,不下载权重 |
 | `cnt.py` | 数序列里图像 token 和文字 token 各多少(391 + 29) | 1.4 | CPU 几秒 |
 | `swap.py` | 玩具例子:把占位 token 的位置整行换成图像向量 | 1.4 | CPU 1 秒 |
@@ -20,6 +21,7 @@
 | `fig/p_map.py`、`fig/p_photo.py` | 开头的照片和全篇路线图 | 开头 | matplotlib |
 | `fig/f_s1.py` | 图 s1_arch、s1_seq、s1_tokens | 1.3~1.5 | matplotlib、`coco1000.jpg` |
 | `fig/s2_stages.py` | 图 s2_stages(两阶段训练,哪些冻结、哪些在训) | 2.1 | matplotlib |
+| `fig/f_fc.py` | 图 s1_ideas(三种接图办法的 token 数)、s1_fc(小 MLP 的连线和数值)、s2_mask(第二阶段哪些位置算损失)、s3_shapes(主线照片在 Qwen2-VL 里的形状变化) | 1.1、1.2、2.3、3.3 | matplotlib、torch、transformers(只下载 Qwen2.5-1.5B 分词器)、`coco1000.jpg` |
 | `fig/base.py`、`fig/chk.py` | 画图的公共样式和文字重叠检查 | | |
 | `*.out` | 文章用的那次运行的原始输出 | | |
 
@@ -30,6 +32,7 @@
 ```bash
 pip install -r ../../requirements.txt
 python open_demo.py > open_demo.out
+python fc_toy.py > fc_toy.out
 python tpl.py > tpl.out
 python cnt.py > cnt.out
 python swap.py > swap.out
@@ -39,7 +42,7 @@ python params.py > params.out       # 要在 vlm_cpu.py 下载好权重之后
 python bf16_speed.py > bf16_speed.out
 python fig/p_map.py
 python fig/p_photo.py
-cd fig && python f_s1.py && python s2_stages.py
+cd fig && python f_s1.py && python s2_stages.py && python f_fc.py
 ```
 
 文章只在 CPU 上测过,没有 GPU 的数字。第三节的另外两张 COCO 图(2153、39769 号,CC BY-SA 2.0)由 `vlm_cpu.py` 自己下载,文章里的图就是原图。
@@ -51,6 +54,7 @@ cd fig && python f_s1.py && python s2_stages.py
 | 文章 | 文件 | 关键输出 |
 | --- | --- | --- |
 | 开头 | `open_demo.out` | `把字节硬当文字切, token 数: 344276`,`上下文上限: 32768` |
+| 1.2、1.3 | `fc_toy.out` | `nn.Linear 结果 [1.0, 2.0, -1.0]`,`输出 4 维 [0.683, 1.954, 2.796, -0.317]` |
 | 1.4 | `tpl.out`、`cnt.out` | `序列总长 420 其中 image_pad 391 其余 29` |
 | 1.5 | `tpl.out` | 640×480 → 391,1920×1080 → 2691,4032×3024 → 15552 |
 | 2.2、2.3 | `samples.out` | 两阶段各一条样本,`投影层参数 = 20,979,712` |
