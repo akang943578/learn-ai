@@ -21,6 +21,7 @@
 | `fig/p_map.py` | 开头的全篇路线图 | 开头 | matplotlib |
 | `fig/f_s1.py` | 图 s1_giraffe、s1_space、s1_two_towers | 第一节 | `giraffe.jpg` |
 | `fig/f_s2.py` | 图 s2_matrix(训练前后相似度)、s2_batch(N=8 和 N=64) | 2.4、2.5 | 先跑 `toy.py 32 1` 生成 `toy_mat_N32_noise1.pt` |
+| `fig/f_new.py` | 图 s1_proj(1.3 手算的投影和余弦)、s2_pairs(2.1)、s2_loss(2.2)、s2_temp(2.3)、s2_toy(2.4)、s3_flow(3.1) | 1.3、2.1~2.4、3.1 | s3_flow 读 `clip_zeroshot.out` |
 | `fig/f_onecat.py`、`fig/f_search.py`、`fig/f_ipod.py` | 图 s3_onecat、s3_panda、s3_search、s3_ipod | 第三节 | 先跑 `clip_zeroshot.py` |
 | `fig/base.py`、`fig/chk.py` | 画图的公共样式和文字重叠检查 | | |
 | `*.out` | 文章用的那次运行的原始输出 | | |
@@ -64,6 +65,7 @@ python clip_zeroshot.py > clip_zeroshot.out
 cd fig
 python p_map.py && python f_s1.py && python f_s2.py
 python f_onecat.py && python f_search.py && python f_ipod.py
+python f_new.py
 ```
 
 三张图片已在 `data/` 里。要重新下载:
@@ -105,10 +107,12 @@ curl -L -A "learn-ai" -o apple.jpg "https://thumb.wikimedia.org/wikipedia/common
 | 文章 | 文件 |
 | --- | --- |
 | 开头、1.1 固定类别分类器 | `fixed_class.py` |
-| 1.3 两个编码器和投影矩阵 | `shapes.py` |
-| 2.2 损失手算、梯度 | `hand2.py`、`grad.py` |
-| 2.3 温度 | `hand.py`、`bound.py`、`toy.py`(固定温度 1 对照) |
-| 2.4 玩具 CLIP | `toy.py` |
+| 1.3 两个编码器和投影矩阵 | `shapes.py`、图 5 `fig/f_new.py` |
+| 2.1 一个 batch、2.2 损失手算、梯度 | `hand2.py`、`grad.py`,图 6、图 7 `fig/f_new.py` |
+| 2.3 温度 | `hand.py`、`bound.py`、`toy.py`(固定温度 1 对照),图 8 `fig/f_new.py` |
+| 2.4 玩具 CLIP | `toy.py`,图 9 `fig/f_new.py` |
 | 2.5 batch 大小 | `toy.py` |
-| 3.1~3.5 预训练 CLIP | `clip_zeroshot.py` |
+| 3.1~3.5 预训练 CLIP | `clip_zeroshot.py`,图 12 `fig/f_new.py` |
 | 3.2 和 2.1 CNN 的对比 | 2.1 的 CNN 数字(49.8%,141,354 个参数)来自 `../2.1-cnn-resnet` 第二节的缩小版(训练集前 1 万张、3 轮、CPU) |
+
+文章里的图按出现顺序编号:图 1~4 来自 `p_map.py`、`f_s1.py`(图 2 是路线图),图 5~9、12 来自 `f_new.py`,图 10、11 来自 `f_s2.py`,图 13~16 来自 `f_onecat.py`、`f_search.py`、`f_ipod.py`。
