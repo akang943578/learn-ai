@@ -2,7 +2,7 @@
 
 文章:https://edgeever.jklands.com/share/ai-2-4-vlm
 
-全篇用同一张图(COCO val2017 第 1000 号,一群人在网球场合影,CC BY 2.0)和同一个问题「图里有几个人,他们在做什么?」。开头把图交给纯文本模型 Qwen2.5-1.5B-Instruct,看它收不到图;第一节用 Qwen2-VL-2B-Instruct 的分词器和处理器,看图片怎么变成占位 token、占多少个;第二节读 LLaVA 两阶段训练数据的第一条;第三节在 CPU 上真实跑 Qwen2-VL-2B-Instruct,看图问答、打印内部形状、测耗时和内存。所有脚本都在云服务器 CPU(2 核 ARM,约 11 GB 内存,没有 GPU)上跑过。第三节原计划用 Colab T4,当天分配不到,改成 CPU 版:权重 bfloat16 存、乘法时转 float32 算,max_pixels 设为 448×448。
+全篇用同一张图(COCO val2017 第 1000 号,一群人在网球场合影,CC BY 2.0)和同一个问题「图里有几个人,他们在做什么?」。开头把图交给纯文本模型 Qwen2.5-1.5B-Instruct,看它收不到图;第一节用 Qwen2-VL-2B-Instruct 的分词器和处理器,看图片怎么变成占位 token、占多少个;第二节读 LLaVA 两阶段训练数据的第一条;第三节在 CPU 上真实跑 Qwen2-VL-2B-Instruct,看图问答、打印内部形状、测耗时和内存。所有脚本都在云服务器 CPU(2 核 ARM,约 11 GB 内存,没有 GPU)上跑过。第三节原计划用 Colab T4,当天分配不到,改成 CPU 版:max_pixels 设为 448×448,权重用 bfloat16 存。只有输入为 bfloat16 且超过四个位置的线性运算,以及查询为 bfloat16 的缩放点积注意力,临时转 float32 算。
 
 ## 文件
 
@@ -12,7 +12,7 @@
 | `open_demo.py` | 把图片和问题交给 Qwen2.5-1.5B-Instruct 的分词器:聊天模板报错、问题 8 个 token、图片字节硬切成 344,276 个 token | 开头 | CPU 几秒,只下载分词器和配置 |
 | `fc_toy.py` | 玩具全连接层 2→3 用 `nn.Linear` 对账,再接 GELU 和 3→4,打印 LLaVA-1.5 投影层参数量 | 1.2、1.3 | CPU 1 秒 |
 | `tpl.py` | Qwen2-VL-2B-Instruct 的聊天模板、三个视觉特殊 token 的编号、占位展开成 391 个、不同尺寸图片的图像 token 数 | 1.4、1.5 | CPU,只下载分词器和处理器,不下载权重 |
-| `cnt.py` | 数序列里图像 token 和文字 token 各多少(391 + 29) | 1.4 | CPU 几秒 |
+| `cnt.py` | 主线输入为 391 个图像占位 + 29 个非占位位置;后者含两个边界符 | 1.4 | CPU 几秒 |
 | `swap.py` | 玩具例子:把占位 token 的位置整行换成图像向量 | 1.4 | CPU 1 秒 |
 | `samples.py` | 用 HTTP Range 只取 LLaVA-Pretrain 和 LLaVA-Instruct 数据文件开头几 KB,打印两阶段各一条样本;打印投影层参数量 | 2.1~2.3 | 联网,几秒 |
 | `params.py` | 只读权重文件头,统计 ViT、投影层、LLM 的参数量 | 3.1 | 需要先下载好 Qwen2-VL-2B-Instruct 权重 |
@@ -59,6 +59,6 @@ cd fig && python f_s1.py && python s2_stages.py && python f_fc.py
 | 1.5 | `tpl.out` | 640×480 → 391,1920×1080 → 2691,4032×3024 → 15552 |
 | 2.2、2.3 | `samples.out` | 两阶段各一条样本,`投影层参数 = 20,979,712` |
 | 3.1 | `params.out` | ViT 631.2M、投影层 34.1M、LLM 1543.7M(词向量表 233.4M + 28 层等 1310.3M) |
-| 3.2、3.4 | `vlm_cpu.out` | 网球照答「13个人,在打网球」(实际 12 人在合影);问图里没有的狗,输出两只猫的框 |
+| 3.2、3.4 | `vlm_cpu.out` | 网球照人数、戴帽人数和棒球照人数都答错,网球照的动作也错。猫照两问全对;按整问计共 2/5。第六问另测图里没有的狗 |
 | 3.3 | `vlm_cpu.out` | `seq len 263 image_pad 234 other 29`,`merger in (936, 1280)`,`merger out (234, 1536)` |
-| 3.5 | `bf16_speed.out`、`vlm_cpu.out` | float32 12 ms、bfloat16 782 ms、float16 2536 ms;每问 53~117 秒,`rss=6.12GiB` |
+| 3.5 | `bf16_speed.out`、`vlm_cpu.out` | 单次矩阵乘法:float32 12 ms、bfloat16 782 ms、float16 2536 ms。六问全输入 261~266 个位置,生成 7~40 个 token,整次 `generate` 耗时 52.7~116.7 秒,`rss=6.12GiB`;未单独计视觉编码或 prefill 用时 |

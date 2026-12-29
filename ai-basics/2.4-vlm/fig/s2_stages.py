@@ -6,7 +6,7 @@ from base import *
 from chk import chk
 fig,axs=plt.subplots(2,1,figsize=(9.6,6.4))
 cfg=[("第一阶段:特征对齐(558K 图片+描述,1 个 epoch)",False,"LLM 冻结","损失:描述的每个词"),
-     ("第二阶段:指令微调(665K 多轮问答,1 个 epoch)",True,"LLM 在训","损失:只算回答部分")]
+     ("第二阶段:指令微调(665K 条混合指令,含带图样本和纯文字对话,1 个 epoch)",True,"LLM 在训","损失:只算回答部分")]
 for ax,(title,llm,llmt,loss) in zip(axs,cfg):
     ax.set_xlim(0,12);ax.set_ylim(0,4);ax.axis('off')
     ax.text(0.1,3.65,title,fontsize=13,weight='bold',color='#111827')

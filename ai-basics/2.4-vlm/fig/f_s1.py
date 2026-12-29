@@ -19,7 +19,7 @@ ax0.set_xticks([]); ax0.set_yticks([])
 ax0.set_title('补边成正方形再缩放到 336×336\n每格 14×14 像素,24×24=576 格', fontsize=11)
 ax = fig.add_axes([0.27, 0.0, 0.73, 1.0]); ax.set_xlim(0, 10); ax.set_ylim(0, 6); ax.axis('off')
 box(ax, 0.2, 3.3, 1.8, 1.4, '视觉编码器\nCLIP ViT-L/14\n(眼睛)', BLUE, fs=11, fc='#eff6ff')
-box(ax, 2.7, 3.3, 1.7, 1.4, '576 个向量\n每个 1024 维', GRAY, fs=11)
+box(ax, 2.7, 3.3, 1.7, 1.4, '去掉 CLS\n576 个块向量\n每个 1024 维', GRAY, fs=11)
 box(ax, 5.0, 3.3, 1.8, 1.4, '投影层\n两层 MLP\n(翻译)', ORG, fs=11, fc='#fff7ed')
 box(ax, 7.4, 3.3, 1.8, 1.4, '576 个向量\n每个 4096 维', GRAY, fs=11)
 arr(ax, 2.0, 4.0, 2.7, 4.0); arr(ax, 4.4, 4.0, 5.0, 4.0); arr(ax, 6.8, 4.0, 7.4, 4.0)
@@ -58,8 +58,12 @@ ax.axhline(576, color=RED, ls='--', lw=1.6)
 ax.text(-0.3, 576 * 1.3, 'LLaVA-1.5 固定 576', color=RED, fontsize=11, ha='left')
 ax.text(-0.3, 25000, '蓝柱:Qwen2-VL-2B(动态分辨率)', color=BLUE, fontsize=11, ha='left')
 for xi, v in zip(xs, qw):
-    ax.text(xi, v * 1.12, f'{v:,}', ha='center', fontsize=11)
+    # 391 的柱顶靠近 576 的虚线,把标注放进柱内。
+    if v == 391:
+        ax.text(xi, v * 0.9, f'{v:,}', ha='center', va='top', color='white', fontsize=11)
+    else:
+        ax.text(xi, v * 1.12, f'{v:,}', ha='center', fontsize=11)
 ax.set_yscale('log'); ax.set_ylim(30, 60000)
 ax.set_xticks(xs); ax.set_xticklabels(labs, fontsize=10.5)
-ax.set_ylabel('一张图占的 token 数(对数刻度)', fontsize=11); clean(ax)
+ax.set_ylabel('送进 LLM 的图像向量数\n(不含边界符,对数刻度)', fontsize=11); clean(ax)
 chk(fig); fig.savefig('s1_tokens.png'); plt.close(fig)

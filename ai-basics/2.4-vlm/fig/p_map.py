@@ -31,7 +31,7 @@ ax.plot([2.6, 12.5], [2.35, 2.35], color='#e5e7eb', lw=0)
 secs = [(4.25, 6.0, "第一节:图怎么变成 LLM 能读的 token", BLUE),
         (4.25, 2.25, "第二节:两阶段训练,先训翻译,再一起训", ORG),
         (4.25, 1.45, "第三节:跑真实模型 Qwen2-VL-2B", PUR),
-        (4.25, 0.65, "看它答得怎样、哪里出错、要多少显存", PUR)]
+         (4.25, 0.65, "看它答得怎样、哪里出错、要多少内存", PUR)]
 for x, y, t, c in secs:
     ax.text(x, y, t, ha='center', va='center', fontsize=11.5, color=c, weight='bold')
 chk(fig)
