@@ -84,6 +84,8 @@ chk(fig); fig.savefig('s2_loss.png'); plt.close(fig)
 # ---------- s2_temp:2.3 温度 ----------
 Ts = [1, 0.5, 0.1, 0.07, 0.01]
 fig, axs = plt.subplots(1, 2, figsize=(12, 4.8), gridspec_kw={'width_ratios': [1.15, 1]})
+for ax in axs:
+    ax.tick_params(labelsize=10.5)
 ax = axs[0]; w = 0.26
 for k, (c, lab) in enumerate([(GREEN, '话 1(配对)'), (GRAY, '话 2'), (ORG, '话 3')]):
     p = [(S[0] / T).softmax(0)[k].item() for T in Ts]
@@ -96,7 +98,7 @@ ax.legend(fontsize=10.5, frameon=False, loc='upper left', ncol=3)
 ax.set_title('第一行 [0.8, 0.3, 0.1] 除以 T 再做 softmax', fontsize=11.5)
 ax = axs[1]
 Ns = np.array([3, 8, 32, 256, 4096, 32768])
-def lmin(T, N): return -np.log(np.exp(1 / T) / (np.exp(1 / T) + (N - 1) * np.exp(-1 / T)))
+def lmin(T, N): return np.log1p((N - 1) * np.exp(-2 / T))  # 仅用余弦范围推出的下界
 for T, c in [(1, RED), (0.07, BLUE)]:
     v = [lmin(T, n) for n in Ns]
     ax.plot(Ns, v, 'o-', color=c, lw=2.2, label=f'T={T}')
@@ -105,9 +107,9 @@ ax.plot(Ns, np.log(Ns), '--', color=GRAY, label='瞎猜 ln N')
 ax.set_xscale('log'); ax.set_xticks(Ns); ax.set_xticklabels([f'{n:,}' for n in Ns], fontsize=10.5)
 i32 = 2; ax.annotate(f'N=32:{lmin(1, 32):.3f}', xy=(32, lmin(1, 32)), xytext=(90, 0.9),
                       fontsize=10.5, color=RED, arrowprops=dict(arrowstyle='->', color=RED))
-ax.set_xlabel('一批的对数 N', fontsize=11); ax.set_ylabel('完美分开时的损失', fontsize=11)
+ax.set_xlabel('一批的对数 N', fontsize=11); ax.set_ylabel('损失', fontsize=11)
 ax.legend(fontsize=10.5, frameon=False, loc='upper left'); clean(ax)
-ax.set_title('配对格 = 1,其余 N−1 格 = −1 时损失还剩多少', fontsize=11.5)
+ax.set_title('单行损失下界：配对取 1，其余取 −1', fontsize=11.5)
 chk(fig); fig.savefig('s2_temp.png'); plt.close(fig)
 
 # ---------- s2_toy:2.4 玩具数据流 ----------

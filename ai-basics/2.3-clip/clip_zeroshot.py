@@ -30,8 +30,8 @@ def txt_vec(texts):
     return v / v.norm(dim=-1, keepdim=True)
 
 scale = model.logit_scale.exp().item()      # 学到的 1/温度
-out["logit_scale"] = scale
-print(f"logit_scale = {scale:.2f}  (温度 = {1/scale:.4f})")
+out["logit_scale"] = scale  # 旧版 JSON 字段存的是放大倍数，保留供已有读者使用。
+print(f"exp(logit_scale) = {scale:.2f}  (温度 = {1/scale:.4f})")
 
 # CIFAR-10 测试集前 1000 张(按文件顺序,不挑)
 d = pickle.load(open("data/cifar-10-batches-py/test_batch", "rb"),

@@ -43,6 +43,6 @@ for k, (key, t, x) in enumerate([("panda_only10", "只给 CIFAR-10 的 10 句", 
     ax.invert_yaxis(); ax.set_xlim(0, 1.45); clean(ax)
     ax.set_xticks([0, 0.5, 1]); ax.tick_params(labelsize=10.5)
     for i, z in enumerate(r):
-        ax.text(z[2] + 0.03, i, (f"{z[2]:.2%}" if z[2] > 0.99 else f"{z[2]:.1%}"), va="center", fontsize=10.5)
+        ax.text(z[2] + 0.03, i, f"{z[2]:.2%}", va="center", fontsize=10.5)
     ax.set_title(t + "\n(概率最高的 3 句)", fontsize=10.5)
 chk(fig); fig.savefig("s3_panda.png"); plt.close()

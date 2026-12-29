@@ -1,6 +1,6 @@
 # 对应文章:2.3 第二节 2.4~2.5(手写对比损失,训练玩具 CLIP)
 # 来源:写文章时的原始脚本,只用 torch CPU,几秒跑完。
-# 运行:python toy.py [N] [噪声] [温度,0=可学习从 0.07 起] [步数]
+# 运行:python toy.py [N] [噪声] [温度,0=可学习从 0.07 起] [末次迭代编号]
 # 输入:无(数据随机生成);输出:打印损失和准确率,存 toy_mat_N*_noise*.pt。
 import sys, torch, torch.nn.functional as F
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 32       # batch 大小
@@ -32,6 +32,7 @@ logs = torch.tensor(1 / (FIX_T or 0.07)).log().requires_grad_()
 opt = torch.optim.Adam([Wi, Wt] + ([] if FIX_T else [logs]), lr=1e-2)
 before = sim(Wi, Wt, Xte[:8], Tte[:8]).detach()
 for step in range(STEPS + 1):
+    # 编号从 0 起：损失在更新前算；同一行的准确率和温度在更新后测。
     x, t = pairs(N)
     loss = clip_loss(sim(Wi, Wt, x, t), logs.exp().clamp(max=100))
     opt.zero_grad(); loss.backward(); opt.step()
