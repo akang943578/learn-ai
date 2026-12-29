@@ -11,15 +11,22 @@ dev = 'cuda' if torch.cuda.is_available() else 'cpu'
 CLASSES = ['飞机', '汽车', '鸟', '猫', '鹿', '狗', '青蛙', '马', '船', '卡车']
 
 class DS:  # 本地缓存的 npz(云服务器 CPU 缩小版用),否则 torchvision 下载
-    def __init__(self, f, n=None):
-        d = np.load(f); self.data = d['x'][:n]; self.targets = d['y'][:n].tolist()
+    def __init__(self, f):
+        with np.load(f) as d:
+            self.data = d['x']
+            self.targets = d['y'].tolist()
     def __len__(self): return len(self.data)
 if os.path.exists('data/train.npz'):
-    NTR = int(sys.argv[2]) if len(sys.argv) > 2 else None
-    tr = DS('data/train.npz', NTR); te = DS('data/test.npz')
+    tr = DS('data/train.npz'); te = DS('data/test.npz')
 else:
     tr = torchvision.datasets.CIFAR10('data', train=True, download=True)
     te = torchvision.datasets.CIFAR10('data', train=False, download=True)
+if len(sys.argv) > 2:
+    n_train = int(sys.argv[2])
+    if n_train < 1:
+        raise ValueError('训练图张数必须大于 0')
+    tr.data = tr.data[:n_train]
+    tr.targets = tr.targets[:n_train]
 def to_t(ds):  # uint8 (N,32,32,3) -> float (N,3,32,32),整份放进显存
     x = torch.tensor(ds.data).permute(0, 3, 1, 2).float() / 255
     return x.to(dev), torch.tensor(ds.targets).to(dev)

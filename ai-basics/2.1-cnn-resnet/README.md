@@ -75,7 +75,9 @@ kaggle kernels status 你的用户名/s3-plain-vs-resnet
 kaggle kernels output 你的用户名/s3-plain-vs-resnet -p kg_out
 ```
 
-脚本把数据下载到 `/kaggle/working/data`、结果写 `/kaggle/working/res.json`。在 Colab 或自己的 GPU 上跑时,把这两个路径改成本地路径,再 `python deep_vs_resnet.py 8 > deep_vs_resnet.out`。
+第三节的脚本在 Kaggle 将 CIFAR-10 缓存在 `/kaggle/working/data`,结果写入 `/kaggle/working/res.json`。在 Colab 或有 CUDA 的本机直接运行 `python deep_vs_resnet.py 8`,数据和结果分别写到当前目录的 `resnet_run/data` 和 `resnet_run/res.json`。训练结束后会保留数据,下次运行复用缓存;再次运行会更新同一份结果文件。
+
+第二节的 `python train_cnn.py 3 10000` 无论读取本地 npz 还是由 torchvision 下载,都只取训练集前 1 万张,测试集始终用全部 1 万张。
 
 ## 和文章的对照
 

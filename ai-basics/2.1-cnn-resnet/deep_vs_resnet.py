@@ -1,8 +1,9 @@
 # 对应文章:2.1 第三节(3.1 plain 越深越差、3.2 各层梯度范数、3.5 ResNet-20 vs ResNet-56)。
 # 来源:写文章时的原始脚本,文中结果在 Kaggle 免费 T4 上跑(数据路径 /kaggle/working/data);一次训练 plain-20、plain-56、ResNet-20、ResNet-56。
-# 运行:Kaggle 上 kaggle kernels push -p 本目录(用 kernel-metadata.json);Colab 上把数据路径改成 /content/data 后 colab run --gpu T4 deep_vs_resnet.py 8。
-# 输入:CIFAR-10(torchvision 自动下载)。输出:每轮简要结果,最后一行 JSON 开头是全部数字,并写 /kaggle/working/res.json。
+# 运行:Kaggle 上 kaggle kernels push -p 本目录(用 kernel-metadata.json);在有 CUDA 的机器上运行 python deep_vs_resnet.py 8。
+# 输入:CIFAR-10(自动下载并保留)。输出:训练记录和 res.json;Kaggle 写到 /kaggle/working,其他环境写到当前目录的 resnet_run。
 import sys, time, json
+from pathlib import Path
 import torch, torch.nn as nn, torch.nn.functional as F
 import torchvision
 
@@ -10,10 +11,13 @@ torch.manual_seed(0)
 dev = 'cuda'
 EPOCHS = int(sys.argv[1]) if len(sys.argv) > 1 else 8
 BS = 128
+work_dir = Path('/kaggle/working')
+if not work_dir.is_dir():
+    work_dir = Path('resnet_run')
 
 # ---- 数据:整个 CIFAR-10 放进显存,在 GPU 上做随机裁剪和翻转 ----
 def load(train):
-    ds = torchvision.datasets.CIFAR10('/kaggle/working/data', train=train, download=True)
+    ds = torchvision.datasets.CIFAR10(work_dir / 'data', train=train, download=True)
     x = torch.tensor(ds.data).permute(0, 3, 1, 2).float().div(255)
     y = torch.tensor(ds.targets)
     return x.to(dev), y.to(dev)
@@ -133,5 +137,6 @@ for r in res:
     name = f"{'res' if r['residual'] else 'plain'}-{r['depth']}"
     print(f"{name:9s} params {r['params']:7d} trainerr {r['train_err_clean']:5.2f}% "
           f"test {r['hist'][-1]['test']:5.2f}% {r['sec']:6.1f}s")
-print('JSON:' + json.dumps(res)); json.dump(res, open('/kaggle/working/res.json', 'w'))
-import shutil; shutil.rmtree('/kaggle/working/data', ignore_errors=True)
+print('JSON:' + json.dumps(res))
+with (work_dir / 'res.json').open('w') as f:
+    json.dump(res, f)
