@@ -28,9 +28,9 @@ for i, (n, _) in enumerate(steps):
     box(ax, x0, 1.75, W, 1.2, n, c, fs=10.5)
     arr(ax, x0 - G + 0.02, 2.35, x0 - 0.02, 2.35)
     ax.text(x0 + W / 2, 1.3, shapes[i + 1], ha='center', va='center', fontsize=10.5, weight='bold', color=c)
-ax.text(8.5, 3.85, "每个卷积块 = 3×3 卷积(填充 1)→ BatchNorm → ReLU;池化让边长减半,下一块让通道翻倍",
+ax.text(8.5, 3.85, "蓝框：3×3 卷积（填充 1）→ BatchNorm → ReLU。通道数由卷积块决定；橙框的最大池化只将高、宽减半。",
         ha='center', fontsize=11, color='#374151')
-ax.text(8.5, 0.45, "方框下面是这一步的输出形状(通道×高×宽),由 PyTorch 实跑一张全 0 图得到;最后 10 个数是 10 类的打分",
+ax.text(8.5, 0.45, "PyTorch 一次输入两张全零图，框下按单张图列出输出形状。特征图按「通道×高×宽」读；最后的 10 个数是 10 类的分数。",
         ha='center', fontsize=11, color='#374151')
 chk(fig)
 fig.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)), 's2_arch.png'))

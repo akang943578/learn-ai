@@ -27,7 +27,8 @@ ax.text(1.5, 3.4, "每行 -1, 0, 1\n右列减左列", ha='center', va='top', fon
 A = a.int().tolist()
 for i, ((r, c), col) in enumerate(zip(pos, cols)):
     x0 = 4.6 + i * 8.6
-    ax.text(x0 + 2.5, 7.6, f"第 {i+1} 步:窗口在 ({r},{c})", ha='center', fontsize=12, weight='bold', color=col)
+    scan_number = r * len(o[0]) + c + 1
+    ax.text(x0 + 2.5, 7.6, f"第 {scan_number} 个窗口：({r},{c})", ha='center', fontsize=12, weight='bold', color=col)
     grid(x0, 7, A)
     ax.add_patch(Rectangle((x0 + c, 7 - r - 3), 3, 3, fc='none', ec=col, lw=3.2))
     # 输出
@@ -40,7 +41,7 @@ for i, ((r, c), col) in enumerate(zip(pos, cols)):
     terms = [int(win[j, 2] - win[j, 0]) for j in range(3)]
     ax.text(x0 + 2.5, 1.2, "每行 右-左: " + ", ".join(map(str, terms)), ha='center', fontsize=11, color='#111827')
     ax.text(x0 + 2.5, 0.2, f"相加 = {o[r][c]}", ha='center', fontsize=12, weight='bold', color=col)
-ax.text(15, -1.2, "5×5 图:深色是 0(暗),浅色是 9(亮)。窗口每到一处,9 个像素和 9 个权重逐个相乘再相加,得到输出里同一位置的一格",
+ax.text(15, -1.2, "按从左到右、从上到下的顺序扫描，这里抽出 3 个窗口。坐标是窗口左上角的（行，列），从 0 数起。深色是 0，浅色是 9。",
         ha='center', fontsize=11, color='#374151')
 print("输出", o)
 chk(fig)

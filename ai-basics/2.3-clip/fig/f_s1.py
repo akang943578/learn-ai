@@ -1,7 +1,7 @@
 # 对应文章:2.3 第一节的图 s1_giraffe、s1_space、s1_two_towers。
 # 来源:写文章时的原始脚本。
 # 运行:cd fig && python f_s1.py。
-# 输入:../giraffe.jpg;数字来自 ../fixed_class.out、../shapes.out,s1_space 的点是手摆的示意。
+# 输入:../giraffe.jpg;数字来自 ../fixed_class.out、../shapes.out，s1_space 用手设角度演示余弦。
 from base import *
 from chk import chk
 from PIL import Image
@@ -24,28 +24,26 @@ a2.set_title('前 3 名没有一个是长颈鹿:1000 类里根本没有 giraffe'
 clean(a2)
 chk(fig); fig.savefig('s1_giraffe.png'); plt.close(fig)
 
-# ---------- s1_space:共享空间示意(手摆的二维点) ----------
-fig, ax = plt.subplots(figsize=(7.2, 5.2))
-pts = {'长颈鹿': (2.0, 1.6), '猫': (-2.6, 1.6), '汽车': (0.2, -2.4)}
-off = {'长颈鹿': (0.6, 0.5), '猫': (0.6, 0.5), '汽车': (0.6, 0.5)}
-for k, (x, y) in pts.items():
-    dx, dy = off[k]
-    ax.scatter([x], [y], s=170, marker='s', color=BLUE, zorder=3)
-    ax.scatter([x + dx], [y + dy], s=170, marker='o', color=RED, zorder=3)
-    ax.text(x, y - 0.65, f'{k}照片', fontsize=11, color=BLUE, ha='center')
-    ax.text(x + dx, y + dy + 0.35, f'"a photo of a ..."\n描述{k}的句子',
-            fontsize=10.5, color=RED, ha='center', va='bottom')
-ax.annotate('', xy=(-2.25, 1.6), xytext=(1.65, 1.6),
-            arrowprops=dict(arrowstyle='<->', color=GRAY, lw=1.3, ls='--'))
-ax.text(-0.3, 1.75, '不配对:远', fontsize=11, color='#4b5563', ha='center')
-ax.text(2.95, 1.4, '配对:近', fontsize=11, color='#4b5563')
-ax.scatter([], [], marker='s', color=BLUE, label='图片的向量')
-ax.scatter([], [], marker='o', color=RED, label='句子的向量')
-ax.legend(loc='lower left', fontsize=10.5, frameon=False)
-ax.set_xlim(-4.2, 4.6); ax.set_ylim(-3.6, 4.6); ax.set_aspect('equal')
-ax.set_xticks([]); ax.set_yticks([])
-for s in ax.spines.values(): s.set_color('#d1d5db')
-ax.set_title('同一个空间里(示意,真实是 512 维)', fontsize=11.5)
+# ---------- s1_space:用二维单位向量演示余弦如何比较图和话 ----------
+fig, axes = plt.subplots(1, 2, figsize=(9.4, 4.6))
+fig.suptitle('同一张猫照片，分别和两句话比较', fontsize=15, weight='bold')
+for ax, sentence, degrees, title in zip(axes, ['a photo of a cat.', 'a photo of a giraffe.'],
+                                       [25, 110], ['配对：描述猫', '不配对：描述长颈鹿']):
+    angle = math.radians(degrees)
+    x, y = math.cos(angle), math.sin(angle)
+    ax.set(xlim=(-0.85, 1.55), ylim=(-0.46, 1.36), aspect='equal')
+    ax.axis('off')
+    ax.set_title(title, fontsize=12, color='#374151')
+    ax.plot([0, 1], [0, 0], color=BLUE, lw=2.5)
+    ax.plot([0, x], [0, y], color=RED, lw=2.5)
+    ax.scatter(1, 0, marker='s', s=115, color=BLUE, zorder=3)
+    ax.scatter(x, y, marker='o', s=115, color=RED, zorder=3)
+    ax.scatter(0, 0, s=22, color='#374151', zorder=3)
+    ax.add_patch(Arc((0, 0), 0.66, 0.66, theta1=0, theta2=degrees, ec='#64748b', lw=1.5))
+    ax.text(1, -0.12, '猫照片', ha='center', va='top', color=BLUE, fontsize=11)
+    ax.text(x, y + 0.13, sentence, ha='center', color=RED, fontsize=11)
+    ax.text(0.35, -0.37, f'夹角 {degrees}°，余弦相似度 {x:.2f}', ha='center', fontsize=11)
+fig.text(0.5, 0.06, '蓝方块是图片向量的端点，红圆点是句子向量的端点。黑点是共同起点，灰弧标夹角。\n这里用手设的二维单位向量说明算法；实际 CLIP 比较的是 512 维向量的方向。', ha='center', fontsize=10.5, color='#374151')
 chk(fig); fig.savefig('s1_space.png'); plt.close(fig)
 
 # ---------- s1_two_towers:两个编码器 + 两个投影矩阵 ----------
