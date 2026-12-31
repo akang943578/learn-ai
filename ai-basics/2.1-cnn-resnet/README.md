@@ -2,7 +2,27 @@
 
 文章:https://edgeever.jklands.com/share/ai-2-1-cnn-resnet
 
-全篇用 CIFAR-10 测试集第 0 张猫图(32×32)当例子。开头把猫右移 4 像素,看全连接网络的输入变了多少;第一节手算卷积、用手设的核和 ImageNet 预训练 ResNet-18 看特征图和感受野;第二节从零写一个 14 万参数的小 CNN,和参数量相同的全连接网络比;第三节训练 plain-20、plain-56、ResNet-20、ResNet-56,看网络变深后训练误差的变化和各层梯度范数。
+新版跟着 CIFAR-10 测试集第 0 张猫图读：先把猫右移 4 像素，观察哪些像素和局部响应变了；再算一组权重怎样学出来、几个局部响应怎样合成类别分数。第三节用保存的三轮训练权重，实际比较这张猫图移动前后的十类输出。接下来用 20 层、56 层模型研究近路，最后比较分类、检测和图块间的信息传递。
+
+## 新版正文配图
+
+安装仓库根目录的 `requirements.txt` 和 Noto Sans CJK JP 字体后，从本章的 `fig/` 目录运行：
+
+```bash
+python story_pixels.py
+python story_features.py
+python story_feedback.py
+python story_learned_kernel.py
+python story_shift_result.py
+python story_residual.py
+python story_today.py
+```
+
+`story_pixels.py` 画一个神经元、滑窗和一次权重更新；`story_features.py` 画彩色输入、两条边合成角和类别打分；`story_feedback.py` 画一个整图目标怎样同时影响两处共享的权重。`story_residual.py` 从 `res.json` 读取短训练的结果；`story_today.py` 的检测框和注意力连线是示意，并非模型预测。
+
+`story_learned_kernel.py` 从 `story_first_kernel.json` 取训练好的第一层第一个卷积核，重新计算原猫图的响应。`story_shift_result.py` 用本章的 `cats.npy` 和 `story_shift_result.json` 重画右移前后的实测结果，无需权重文件。若已用 `python train_cnn.py 3 10000` 得到同次训练的权重和日志，可在 `fig/` 下运行 `python story_shift_result.py --weights ../cnn_small.pt --history ../cnn_result.json` 复测。程序会把原图的十项结果与这次训练的记录逐项核对。
+
+下面保留原实验清单，便于对照历史日志。清单、脚本注释和 `.out` 中的旧小节编号沿用实验当时的写法；新版正文请按实验名称找文件。
 
 运行环境:开头、第一节、第二节在云服务器 CPU(2 核 ARM,约 11 GB 内存,没有 GPU)上跑过。第二节写作时 GPU 排不上,文中是缩小版(训练集前 1 万张、3 轮)。第三节在 Kaggle 免费 T4 GPU 上用全部 5 万张训练 8 轮。
 
@@ -79,7 +99,7 @@ kaggle kernels output 你的用户名/s3-plain-vs-resnet -p kg_out
 
 第二节的 `python train_cnn.py 3 10000` 无论读取本地 npz 还是由 torchvision 下载,都只取训练集前 1 万张,测试集始终用全部 1 万张。
 
-## 和文章的对照
+## 原实验的数值与出处
 
 - 1.2 全连接层小例子(weight 形状 (2, 4)、10 个参数、输出 2.0 和 1.5、3072→1000 共 3,073,000 个参数)来自 `fc_demo.out`。
 - 2.2 BatchNorm 小例子(均值 5、标准差 2.2361、输出 ±0.4472 和 ±1.3416)来自 `bn_demo.out`。
