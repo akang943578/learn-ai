@@ -12,6 +12,7 @@ python -m pip install matplotlib numpy Pillow
 out=$(mktemp -d)
 python fig/story_clip_compare.py "$out/story_clip_compare.png"
 python fig/story_clip_towers.py "$out/story_clip_towers.png"
+python fig/story_clip_projection.py "$out/story_clip_projection.png"
 python fig/story_clip_training.py "$out"
 python fig/story_clip_use.py "$out/story_clip_use.png"
 echo "$out"
@@ -21,8 +22,47 @@ echo "$out"
 | --- | --- |
 | `story_clip_compare.png` | 用 `giraffe.jpg`、`fixed_class.out` 和 `shapes.out` 对读同一张长颈鹿照片的结果：ResNet 的固定类别与 CLIP 对两个候选句子的余弦。 |
 | `story_clip_towers.png` | 示意两路编码器各自概括输入，投影为 512 维单位向量后再比较。不读照片或日志。 |
+| `story_clip_projection.png` | 图 2a：用两行手设权重把同一组输入 `(1, 2, 3)` 算成 `(3, 4)`，再除以长度 5。对照实际模型，一行 768 个权重算出一个新坐标，512 行算出 512 个。 |
 | `story_clip_training.png` | 从 `hand2.py` 取手设的 3×3 相似度表，分别横读一行、竖读一列计算配对份额。它接收输出**目录**，不运行 CLIP 训练。 |
 | `story_clip_use.png` | 从 `clip_zeroshot.out` 读出同一张猫图的分数。十选一保留原份额，二选一只取猫和狗的原份额再归一化。 |
+
+### 核对长颈鹿照片的第一个投影坐标
+
+在本章目录安装文末的实验依赖后运行。这里沿用 `shapes.py` 的照片、模型和图像处理器。只走图像这一路即可算出照片的坐标，不需要输入候选句。
+
+```python
+import torch
+from PIL import Image
+from transformers import CLIPModel, CLIPProcessor
+
+name = "openai/clip-vit-base-patch32"
+model = CLIPModel.from_pretrained(name).eval()
+processor = CLIPProcessor.from_pretrained(name)
+with Image.open("giraffe.jpg") as photo:
+    pixels = processor(images=photo.convert("RGB"), return_tensors="pt").pixel_values
+
+with torch.inference_mode():
+    x = model.vision_model(pixel_values=pixels).pooler_output[0]
+    row = model.visual_projection.weight[0]
+    products = x * row
+    projected = model.visual_projection(x)
+    for i in range(4):
+        print(f"位置 {i}：{x[i]:.6f} × {row[i]:.6f} → {products[i]:.6f}")
+    print(f"768 项之和：{products.sum():.6f}；模型的第一个输出：{projected[0]:.6f}")
+    print(f"向量长度：{projected.norm():.6f}；归一化后的第一个坐标：{projected[0] / projected.norm():.6f}")
+    torch.testing.assert_close(products.sum(), projected[0])
+```
+
+本次 CPU 实测输出（不同环境的最后几位可能有浮点差异）：
+
+```text
+位置 0：0.162878 × -0.002626 → -0.000428
+位置 1：-0.151908 × -0.019852 → 0.003016
+位置 2：-0.049063 × -0.008629 → 0.000423
+位置 3：-0.092173 × -0.002285 → 0.000211
+768 项之和：0.291779；模型的第一个输出：0.291779
+向量长度：10.913391；归一化后的第一个坐标：0.026736
+```
 
 ## 原始实验索引
 
@@ -30,7 +70,7 @@ echo "$out"
 
 | 主题 | 脚本、输入和原输出 |
 | --- | --- |
-| 固定类别与自由写候选 | `fixed_class.py`、`shapes.py` 读 `giraffe.jpg`。`fixed_class.out` 中没有长颈鹿这一类，前三名为岩蟒 0.253、孔雀 0.130、披肩榛鸡 0.108。`shapes.out` 中图像输出 `(1, 768)`，图像和文本投影矩阵分别为 `(768, 512)`、`(512, 512)`；图像与长颈鹿句、猫句的余弦为 0.324、0.207。 |
+| 固定类别与自由写候选 | `fixed_class.py`、`shapes.py` 读 `giraffe.jpg`。`fixed_class.out` 中没有长颈鹿这一类，前三名为岩蟒 0.253、孔雀 0.130、披肩榛鸡 0.108。`shapes.out` 中图像输出 `(1, 768)`；PyTorch 存的图像权重 `W` 是 `(512, 768)`，脚本打印的是用来右乘输入的 `W.T`，即 `(768, 512)`。文本权重是 `(512, 512)`。图像与长颈鹿句、猫句的余弦为 0.324、0.207。 |
 | 配对、双向损失、温度 | `hand2.py`（3×3 表逐行逐列）、`grad.py`（负梯度）、`hand.py`（改变温度）、`bound.py`（单行损失下界）。结果在同名 `.out`；下界不代表整批可达的最小值。温度 1、0.5、0.1、0.07 时总损失为 0.754、0.499、0.018、0.004。 |
 | 玩具 CLIP | `toy.py` 手写对比损失，训练两个投影矩阵；温度可固定或学习。各组日志见下表。 |
 | 零样本分类、检索与误判 | `clip_zeroshot.py` 和 `clip_zeroshot.out`。实验没有用 CIFAR-10 的带标签训练样本拟合参数。测试集前 1,000 张，类名、单模板、八模板平均的准确率为 87.6%、89.5%、91.5%。供对照的 CNN（49.8%、141,354 个参数）见 `../2.1-cnn-resnet`，使用训练集前 1 万张，在 CPU 上训练 3 轮。 |
