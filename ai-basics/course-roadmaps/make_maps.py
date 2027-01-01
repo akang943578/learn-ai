@@ -10,14 +10,14 @@ from pathlib import Path
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from matplotlib.font_manager import FontProperties, findfont
-from matplotlib.patches import FancyBboxPatch, Polygon
+from matplotlib.patches import FancyBboxPatch
 from PIL import Image
 
 
 CHAPTERS = [*(f'0.{i}' for i in range(1, 8)), *(f'1.{i}' for i in range(1, 9)),
             '2.1', '2.3', '2.4']
 DATA = Path(__file__).resolve().with_name('chapters.json')
-WIDTH, DPI = 860, 100
+WIDTH, HEIGHT, DPI = 1280, 720, 100
 INK, TEAL = '#152f3b', '#00665e'
 
 
@@ -37,12 +37,19 @@ def render(chapter, destination):
             and all(isinstance(s, str) and s.strip() for s in pair) for pair in steps)):
         raise ValueError(f'章节标题和四组步骤名、问题必须是非空文字：{chapter}')
 
-    fig = Figure(figsize=(WIDTH / DPI, 1), dpi=DPI, facecolor='#f6f6ef')
+    fig = Figure(figsize=(WIDTH / DPI, HEIGHT / DPI), dpi=DPI, facecolor='#f6f6ef')
     canvas = FigureCanvasAgg(fig)
     measure = canvas.get_renderer().get_text_width_height_descent
-    heading, label, body, small = font(48, True), font(42, True), font(36), font(28, True)
-    # 坐标都是从左上角起算的像素；先用实际字形宽度换行，再决定画布高度。
+    heading, label, body = font(49, True), font(46, True), font(44)
+    # 优先在冒号或短句边界换行，再按实际字宽折行；英文单词不拆开。
     def wrap(text, prop, width):
+        if measure(text, prop, False)[0] <= width:
+            return [text]
+        for match in re.finditer(r'[:：，,？！、]|(?=为什么|怎样|怎么|会不会|该从|该拿|需要|要算|要用|有几|有多|在哪|从哪)', text):
+            parts = [text[:match.end()].rstrip(), text[match.end():].lstrip()]
+            widths = [measure(s, prop, False)[0] for s in parts]
+            if width * 0.36 <= min(widths) and max(widths) <= width:
+                return parts
         lines, line = [], ''
         for token in re.findall(r'[A-Za-z0-9]+(?:[.\-][A-Za-z0-9]+)*|\s+|.', text):
             if line and measure(line + token, prop, False)[0] > width:
@@ -57,18 +64,12 @@ def render(chapter, destination):
             line = (line + token).lstrip()
         return lines + [line.rstrip()]
 
-    titles = wrap(title, heading, WIDTH - 112)
-    y = 90 + 64 * len(titles) + 26
-    cards = []
-    for name, question in steps:
-        names = wrap(name, label, 650)
-        questions = wrap(question, body, 736)
-        height = 30 + 56 * len(names) + 12 + 50 * len(questions) + 20
-        cards.append((y, height, names, questions))
-        y += height + 44
-    height = y - 44 + 36
-    fig.set_size_inches(WIDTH / DPI, height / DPI)
-    ax = fig.add_axes([0, 0, 1, 1], xlim=(0, WIDTH), ylim=(height, 0), frameon=False)
+    margin, gap = 32, 20
+    titles = wrap(title, heading, WIDTH - 2 * margin)
+    grid_top = 36 + 66 * len(titles)
+    card_width = (WIDTH - 2 * margin - gap) / 2
+    card_height = (HEIGHT - grid_top - gap - margin) / 2
+    ax = fig.add_axes([0, 0, 1, 1], xlim=(0, WIDTH), ylim=(HEIGHT, 0), frameon=False)
     ax.set_axis_off()
     texts = []
 
@@ -77,33 +78,34 @@ def render(chapter, destination):
                          parse_math=False)
         texts.append((artist, bounds))
 
-    header = (28, 18, WIDTH - 28, cards[0][0] - 8)
-    text(54, 25, 'AI 基础   /   本章路线图   ↓', small, TEAL, header)
+    header = (margin, 0, WIDTH - margin, grid_top)
     for i, line in enumerate(titles):
-        text(54, 85 + 64 * i, line, heading, INK, header)
+        text(margin, 12 + 66 * i, line, heading, INK, header)
 
-    for idx, (top, h, names, questions) in enumerate(cards, 1):
-        bounds = (32, top, WIDTH - 32, top + h)
-        ax.add_patch(FancyBboxPatch((32, top), WIDTH - 64, h,
+    for idx, (name, question) in enumerate(steps):
+        row, col = divmod(idx, 2)
+        left = margin + col * (card_width + gap)
+        top = grid_top + row * (card_height + gap)
+        bounds = (left, top, left + card_width, top + card_height)
+        ax.add_patch(FancyBboxPatch((left, top), card_width, card_height,
                                     boxstyle='round,pad=0,rounding_size=16',
                                     ec='#b7c9c5', fc='white', lw=1.4))
-        text(58, top + 30, f'{idx:02d}', label, TEAL, bounds)
+        names = wrap(name, label, card_width - 118)
+        questions = wrap(question, body, card_width - 48)
+        y = top + 24
+        text(left + 22, y, f'{idx + 1:02d}', label, TEAL, bounds)
         for i, line in enumerate(names):
-            text(146, top + 30 + 56 * i, line, label, INK, bounds)
+            text(left + 94, y + 63 * i, line, label, INK, bounds)
+        y += 63 * len(names) + 12
         for i, line in enumerate(questions):
-            text(60, top + 42 + 56 * len(names) + 50 * i, line, body, INK, bounds)
-        if idx < 4:
-            middle, base = WIDTH / 2, top + h
-            ax.add_patch(Polygon([(middle + x, base + a) for x, a in
-                                  [(-3, 7), (3, 7), (3, 22), (12, 22), (0, 36),
-                                   (-12, 22), (-3, 22)]], color=TEAL))
+            text(left + 24, y + 59 * i, line, body, INK, bounds)
 
     canvas.draw()
     boxes = []
     for artist, bounds in texts:
         box = artist.get_window_extent(canvas.get_renderer())
         left, top, right, bottom = bounds
-        if not (left <= box.x0 <= box.x1 <= right and top <= height-box.y1 <= height-box.y0 <= bottom):
+        if not (left <= box.x0 <= box.x1 <= right and top <= HEIGHT-box.y1 <= HEIGHT-box.y0 <= bottom):
             raise ValueError(f'{title}：文字超出区域：{artist.get_text()}')
         boxes.append((artist.get_text(), box))
     for (a, box_a), (b, box_b) in combinations(boxes, 2):
@@ -111,7 +113,7 @@ def render(chapter, destination):
             raise ValueError(f'{title}：文字重叠：{a!r}, {b!r}')
     destination.parent.mkdir(parents=True, exist_ok=True)
     canvas.print_png(destination)
-    print(f'{destination}  {WIDTH}×{height}  布局检查通过')
+    print(f'{destination}  {WIDTH}×{HEIGHT}  布局检查通过')
 
 
 def contact_sheets(paths, out):

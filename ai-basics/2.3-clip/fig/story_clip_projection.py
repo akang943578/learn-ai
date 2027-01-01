@@ -17,8 +17,8 @@ ink = '#182e42'
 muted = '#40586a'
 blue, pale_blue = '#155e88', '#e7f3fa'
 rust, pale_rust = '#964421', '#fff0e7'
-fig = plt.figure(figsize=(6, 8.4), dpi=180)
-ax = fig.add_axes([0, 0, 1, 1], xlim=(0, 100), ylim=(140, 0))
+fig = plt.figure(figsize=(12.8, 7.2), dpi=150)
+ax = fig.add_axes([0, 0, 1, 1], xlim=(0, 128), ylim=(72, 0))
 ax.axis('off')
 
 
@@ -32,42 +32,30 @@ def card(x, y, width, height, color):
                                 boxstyle='round,pad=0,rounding_size=1.5'))
 
 
-label(5, 5, '视觉投影：768 个数怎样变成 512 个？', 20, bold=True)
-label(5, 13, '先手算：3 个输入，2 行手设权重', 17, bold=True)
-card(5, 19, 90, 9, '#edf1f3')
-label(50, 23.5, '两行权重都用同一组输入：（1，2，3）', 15, align='center')
+label(4, 4.6, '视觉投影：768 个数怎样变成 512 个？', 25, bold=True)
 
-# 每张卡内从上往下对齐输入与权重，末行从左往右读出三个乘积之和。
-for x, row_name, weights, products, total, color, pale in [
-        (5, '第一行', (1, 1, 0), (1, 2, 0), 3, blue, pale_blue),
-        (52, '第二行', (0, '−1', 2), (0, '−2', 6), 4, rust, pale_rust)]:
-    arr(ax, x + 21.5, 28.2, x + 21.5, 31.7, color)
-    card(x, 32, 43, 39, pale)
-    label(x + 3, 36.5, row_name, 17, color, bold=True)
-    label(x + 3, 44, '输入', 14)
-    label(x + 3, 51, '权重', 14)
-    label(x + 3, 59, '乘积', 14)
-    for col, (value, weight, product) in enumerate(zip((1, 2, 3), weights, products)):
-        pos = x + 18 + col * 10
-        for y, number in [(44, value), (51, weight), (59, product)]:
-            label(pos, y, str(number), 17, color, align='center')
-    ax.plot([x + 3, x + 40], [55, 55], color=color, lw=1)
-    label(x + 21.5, 66.5, f'加起来 = {total}', 17, color, bold=True, align='center')
+card(4, 9, 120, 7.5, '#edf1f3')
+label(64, 12.75, '手算示例：两行权重共用输入 (1, 2, 3)', 21, bold=True, align='center')
+for x, row, weights, calculation, color, pale in [
+        (4, '第一行', '(1, 1, 0)', '1×1 + 2×1 + 3×0 = 3', blue, pale_blue),
+        (66, '第二行', '(0, −1, 2)', '1×0 + 2×(−1) + 3×2 = 4', rust, pale_rust)]:
+    center = x + 29
+    arr(ax, center, 16.6, center, 20, color)
+    card(x, 20, 58, 14, pale)
+    label(center, 23.9, f'{row}权重  {weights}', 18, color, align='center')
+    label(center, 29.9, calculation, 24, color, bold=True, align='center')
 
-label(5, 78, '再把（3，4）除以它的长度', 17, bold=True)
-label(5, 84.5, '长度 = √(3² + 4²) = 5，得到（0.6，0.8）', 16)
-for x, expression, color, pale in [(5, '3 ÷ 5 = 0.6', blue, pale_blue),
-                                   (52, '4 ÷ 5 = 0.8', rust, pale_rust)]:
-    card(x, 89, 43, 8, pale)
-    label(x + 21.5, 93, expression, 17, color, bold=True, align='center')
+card(4, 36, 120, 10, ink)
+label(8, 41, '投影输出  (3, 4)', 23, 'white', bold=True)
+label(59, 41, '长度 √(3² + 4²) = 5', 18, 'white', align='center')
+label(120, 41, '÷ 5 → 归一化  (0.6, 0.8)', 22, 'white', bold=True, align='right')
 
-ax.plot([5, 95], [101, 101], color='#bbc8cf', lw=1)
-label(5, 107, '实际 CLIP：每行权重由训练学得', 17, bold=True)
-label(5, 114, '每行都与图像编码器输出的 768 个数逐项相乘再求和。', 13.5, muted)
-for y, index, color, pale in [(121, 0, blue, pale_blue), (129, 511, rust, pale_rust)]:
-    card(5, y - 3, 90, 6, pale)
-    label(50, y, f'第 {index} 行的 768 个权重  →  输出第 {index} 项', 14.5, color, align='center')
-label(5, 136.5, '从 0 数到 511，共 512 个新数，再一起除以向量长度。', 13.5)
+label(4, 50.8, '实际 CLIP', 20, bold=True)
+label(27, 50.8, '每一行都用同一组 768 个输入，与训练学得的权重逐项相乘再求和。', 16, muted)
+for x, index, color, pale in [(4, 0, blue, pale_blue), (66, 511, rust, pale_rust)]:
+    card(x, 55, 58, 8, pale)
+    label(x + 29, 59, f'第 {index} 行：768 个权重 → 第 {index} 项', 17, color, align='center')
+label(64, 67.2, '从第 0 行到第 511 行，共输出 512 个数，再一起除以向量长度。', 18, bold=True, align='center')
 
 fig.canvas.draw()
 renderer = fig.canvas.get_renderer()
