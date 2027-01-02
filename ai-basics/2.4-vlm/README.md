@@ -2,6 +2,8 @@
 
 [文章：视觉语言模型](https://edgeever.jklands.com/share/ai-2-4-vlm)
 
+新版先用一张网球合影走完输入、生成和验答，再用 LLaVA 的公开样本解释训练。第一节组装图像行和问题行、第四节更新一个权重的两个手设例子，用 `python lesson_steps.py` 即可复现，只用 Python 标准库。中间的实际模型回答来自 `vlm_cpu.out`，生成程序为 `vlm_cpu.py`。
+
 ## 重画图片输入、训练和看图问答示例
 
 从仓库根目录运行。六张 PNG 都能在 CPU 上离线重画；无需下载 Qwen、LLaVA、COCO 标注或准备本地模型缓存。除下列 Python 库外，请安装 `Noto Sans CJK JP` 中文字体（Ubuntu 软件包 `fonts-noto-cjk`）。以下命令为本次输出新建本地目录，不覆盖仓库中的日志或照片。
