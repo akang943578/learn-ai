@@ -64,6 +64,18 @@ with torch.inference_mode():
 向量长度：10.913391；归一化后的第一个坐标：0.026736
 ```
 
+### 固定照片，只加一句斑马候选
+
+`add_candidate.py` 接收一张待分类的照片。程序只读照片像素，先给猫、长颈鹿两句打分，再编码新加的斑马句；旧分数直接复用。文章使用的是[埃托沙的平原斑马照片](https://commons.wikimedia.org/wiki/File:Equus_quagga_burchellii_-_Etosha,_2014.jpg)的 250 × 167 缩略图。装好文末依赖后，在本章目录运行：
+
+```bash
+photo=$(mktemp)
+curl -fL 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Equus_quagga_burchellii_-_Etosha%2C_2014.jpg/250px-Equus_quagga_burchellii_-_Etosha%2C_2014.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail' -o "$photo"
+python add_candidate.py "$photo"
+```
+
+也可以直接把自己的照片路径传给脚本。上面这张缩略图的 SHA-256 是 `a22e086b4cfc3c6b71a6d37cab80f4facce8b85c11c27ab5b8ea0bf262d55f44`。CPU 实测的三个余弦分别是 0.231615、0.258161、0.328156。这是单张图的排序，不能当作识别斑马的准确率。
+
 ## 原始实验索引
 
 模型分类、检索和玩具训练结果都来自原稿在 2 核 ARM CPU（约 11 GB 内存）上的实测，这次重画没有重新训练。表中用主题定位，旧图文件名中的 `s1`、`s2`、`s3` 是原稿分组。
