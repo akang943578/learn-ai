@@ -29,6 +29,8 @@
 | 2.2 | ViT:把图片当作 token 序列 | https://edgeever.jklands.com/share/ai-2-2-vit | [ai-basics/2.2-vit](ai-basics/2.2-vit) |
 | 2.3 | CLIP:图文对齐 | https://edgeever.jklands.com/share/ai-2-3-clip | [ai-basics/2.3-clip](ai-basics/2.3-clip) |
 | 2.4 | 视觉语言模型 | https://edgeever.jklands.com/share/ai-2-4-vlm | [ai-basics/2.4-vlm](ai-basics/2.4-vlm) |
+| 3.1 | 自编码器与 VAE | https://edgeever.jklands.com/share/ai-3-1-vae | [ai-basics/3.1-vae](ai-basics/3.1-vae) |
+| 3.2 | GAN 简史 | https://edgeever.jklands.com/share/ai-3-2-gan | [ai-basics/3.2-gan](ai-basics/3.2-gan) |
 
 ## 怎么运行
 

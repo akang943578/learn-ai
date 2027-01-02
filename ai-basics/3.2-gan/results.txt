@@ -1,0 +1,3 @@
+real: coverage=8/8 near=99.3% counts=[536, 516, 555, 505, 464, 499, 497, 497]
+baseline: coverage=8/8 near=73.0% counts=[421, 485, 357, 352, 353, 448, 269, 304]
+fast_G: coverage=4/8 near=40.2% counts=[21, 37, 784, 5, 110, 16, 573, 101]

@@ -1,0 +1,6 @@
+train=12000 test=1000 latent=2 batch=128
+epoch=1 test_rec=188.81 test_kl=6.33 total=195.14
+epoch=4 test_rec=171.26 test_kl=4.75 total=176.01
+epoch=8 test_rec=163.82 test_kl=4.59 total=168.40
+first_test_mu=(1.936, -1.958)
+first_prior_z=(-0.147, 0.786)
